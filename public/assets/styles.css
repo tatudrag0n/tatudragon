@@ -57,7 +57,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   border:4px solid var(--line);border-radius:7cqw;overflow:hidden;background:var(--ink);
   box-shadow:10px 10px 0 var(--line);cursor:pointer;
 }
-.screen video{position:absolute;inset:2.2cqw;width:calc(100% - 4.4cqw);height:calc(100% - 4.4cqw);object-fit:cover;display:block;border-radius:5cqw}
+.screen video{position:absolute;inset:2.2cqw;width:calc(100% - 4.4cqw);height:calc(100% - 4.4cqw);object-fit:contain;display:block;border-radius:5cqw}
 .uta{
   position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
   font-size:15cqw;font-weight:800;letter-spacing:.08em;color:var(--ink);
