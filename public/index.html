@@ -12,11 +12,11 @@
 <meta property="og:title" content="tatudragon">
 <meta property="og:description" content="代表作は高音域の歌ってみた。夜の女王のアリア、シャルル3オクターブユニゾン。ほかにMifron、Novellm、斬鞠、LINEスタンプ。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
-<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217o">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217p">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217o">
-<script src="assets/main.js?v=20261217o" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217p">
+<script src="assets/main.js?v=20261217p" defer></script>
 </head>
 <body>
 <a class="skip" href="#works">作品へ移動</a>
@@ -32,11 +32,12 @@
 
   <!-- カルーセル: 中央が選択中、左右は前後の項目が傾いて部分的に見える -->
   <div class="carousel" id="carousel" role="listbox" aria-label="メニュー">
+   <div class="ring" id="ring">
     <a class="panel is-selected" role="option" aria-selected="true" href="https://www.youtube.com/@tatudragon-crewmate" target="_blank" rel="noopener">
       <span class="panel-media">
-        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217o" aria-label="歌ってみたのモンタージュ動画">
-          <source src="assets/hero.webm?v=20261217o" type="video/webm">
-          <source src="assets/hero.mp4?v=20261217o" type="video/mp4">
+        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217p" aria-label="歌ってみたのモンタージュ動画">
+          <source src="assets/hero.webm?v=20261217p" type="video/webm">
+          <source src="assets/hero.mp4?v=20261217p" type="video/mp4">
         </video>
         <span class="uta" aria-hidden="true">うた</span>
       </span>
@@ -62,8 +63,10 @@
       <span class="panel-media"><img src="assets/stamps.webp" alt="" width="1200" height="675"></span>
       <span class="panel-name">Crewmate</span>
     </a>
+   </div>
   </div>
   <svg class="stand" viewBox="0 0 420 70" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="210" cy="36" rx="202" ry="28"/><path d="M90 14 L66 48 M150 9 L128 54 M210 8 L210 56 M270 9 L292 54 M330 14 L354 48"/></svg>
+  <div class="remote-plane">
   <svg class="remote-shape" viewBox="0 0 360 780" preserveAspectRatio="none" aria-hidden="true"><path d="M52 10 Q180 2 308 10 Q344 14 348 58 L354 748 Q354 772 330 772 L30 772 Q6 772 6 748 L12 58 Q16 14 52 10 Z"/></svg>
   <div class="remote-btns">
     <button type="button" class="rbtn num n1" data-select="0" aria-label="1番目の項目を選択">1</button>
@@ -80,6 +83,7 @@
     <button type="button" class="rbtn arrow prev" data-step="-1" aria-label="前の項目">◀</button>
     <button type="button" class="rbtn decide" id="decide" aria-label="決定"></button>
     <button type="button" class="rbtn arrow next" data-step="1" aria-label="次の項目">▶</button>
+  </div>
   </div>
 </header>
 
