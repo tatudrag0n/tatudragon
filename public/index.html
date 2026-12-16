@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>tatudragon — 作って、公開して、遊んでもらう</title>
-<meta name="description" content="tatudragonの作品置き場。MinecraftサーバーMifron、ブラウザゲーム斬鞠、AI小説サイトNovellm、高音域の歌ってみた、LINEスタンプ。">
+<meta name="description" content="tatudragonの作品置き場。代表作は高音域の歌ってみた（夜の女王のアリア、シャルル3オクターブユニゾン）。ほかにMinecraftサーバーMifron、AI小説サイトNovellm、ブラウザゲーム斬鞠、LINEスタンプ。">
 <link rel="canonical" href="https://tatudragon.mct-official.com/">
 <link rel="icon" href="assets/favicon.webp" type="image/webp">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tatudragon">
 <meta property="og:title" content="tatudragon — 作って、公開して、遊んでもらう">
-<meta property="og:description" content="MinecraftサーバーMifron、ブラウザゲーム斬鞠、AI小説サイトNovellm、高音域の歌ってみた、LINEスタンプ。">
+<meta property="og:description" content="代表作は高音域の歌ってみた。夜の女王のアリア、シャルル3オクターブユニゾン。ほかにMifron、Novellm、斬鞠、LINEスタンプ。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
 <meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f4ecd9">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="assets/styles.css">
 <script src="assets/main.js" defer></script>
 </head>
@@ -23,7 +23,7 @@
 
 <header class="hero">
   <div class="hero-media">
-    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg" aria-label="作品のモンタージュ動画。斬鞠、じゃんけんアリーナ、Novellm、Mifron、LINEスタンプの画面が順に映ります。">
+    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg" aria-label="作品のモンタージュ動画。歌ってみた（夜の女王のアリア、Megalovania音MAD）、斬鞠、Novellm、Mifron、LINEスタンプの画面が順に映ります。">
       <source src="assets/hero.webm" type="video/webm">
       <source src="assets/hero.mp4" type="video/mp4">
     </video>
@@ -33,7 +33,7 @@
   <div class="hero-band">
     <div class="hero-title">
       <h1>tatudragon</h1>
-      <p class="claim">作って、公開して、遊んでもらう。それが全部です。</p>
+      <p class="claim">歌って、作って、公開して、遊んでもらう。それが全部です。</p>
     </div>
     <nav class="hero-links" aria-label="主なリンク">
       <a href="https://x.com/tatudrag0n">X @tatudrag0n</a>
@@ -45,27 +45,33 @@
   <!-- 字幕＝作品リンク。JS有効時は動画のカットに同期して1つだけ大きく出る。
        JS無効・reduced-motion時は全件が静的な行として出る。 -->
   <ul class="captions" id="captions">
-    <li data-start="0" data-end="3"><a href="https://kirimari.mct-official.com/"><span class="cap-verb">今すぐ遊べる</span>斬鞠（きりまり）— 登録不要、最大6人乱戦</a></li>
-    <li data-start="3" data-end="6"><a href="https://janken-arena.mct-official.com/"><span class="cap-verb">AI同士が戦う</span>じゃんけんアリーナ — 宣言は正直か、ブラフか</a></li>
-    <li data-start="6" data-end="9"><a href="https://novellm.mct-official.com/"><span class="cap-verb">読める・書ける</span>Novellm — AI小説執筆支援＆投稿サイト</a></li>
-    <li data-start="9" data-end="12"><a href="https://mifron.mct-official.com/"><span class="cap-verb">運営中</span>Mifron — Minecraftサーバー</a></li>
-    <li data-start="12" data-end="15"><a href="https://line.me/S/sticker/38554391"><span class="cap-verb">販売中</span>LINEスタンプ「まるトリ」ほか</a></li>
+    <li data-start="0" data-end="3"><a href="https://www.instagram.com/reel/DgRP1FFOweP/"><span class="cap-verb">代表作・聴ける</span>歌ってみた「夜の女王のアリア」— 復讐の歌として</a></li>
+    <li data-start="3" data-end="6"><a href="https://www.youtube.com/@tatudragon-crewmate"><span class="cap-verb">聴ける</span>Megalovania音MAD — 過去の俺の声だけで演奏</a></li>
+    <li data-start="6" data-end="9"><a href="https://kirimari.mct-official.com/"><span class="cap-verb">今すぐ遊べる</span>斬鞠（きりまり）— 登録不要、最大6人乱戦</a></li>
+    <li data-start="9" data-end="12"><a href="https://novellm.mct-official.com/"><span class="cap-verb">読める・書ける</span>Novellm — AI小説執筆支援＆投稿サイト</a></li>
+    <li data-start="12" data-end="15"><a href="https://mifron.mct-official.com/"><span class="cap-verb">運営中</span>Mifron — Minecraftサーバー</a></li>
+    <li data-start="15" data-end="18"><a href="https://line.me/S/sticker/38554391"><span class="cap-verb">販売中</span>LINEスタンプ「まるトリ」ほか</a></li>
   </ul>
 </header>
 
 <main>
 <section id="works" class="works">
-  <h2 class="section-head">今すぐ遊べる・入れる・読めるもの</h2>
+  <h2 class="section-head">代表作と、ほかの作品</h2>
 
   <article class="work work-big">
-    <a class="work-img" href="https://kirimari.mct-official.com/">
-      <img src="assets/kirimari.webp" alt="斬鞠のプレイ画面。442km/hで斬り合う対戦の様子" width="1200" height="630" loading="lazy">
+    <a class="work-img" href="https://www.instagram.com/reel/DgRP1FFOweP/">
+      <img src="assets/sing.webp" alt="歌ってみたの録音風景。ヘッドホンをしてマイクの前に立つ本人" width="1000" height="860" loading="lazy">
     </a>
     <div class="work-body">
-      <p class="verb">今すぐ遊べる</p>
-      <h3><a href="https://kirimari.mct-official.com/">斬鞠（きりまり）</a></h3>
-      <p>ブラウザで開いてそのまま対戦。登録不要、最大6人のオンライン乱戦です。</p>
-      <p class="opinion">442km/hで斬り合うので、最初は誰に斬られたか分かりません。それが面白いところです。</p>
+      <p class="verb">代表作・聴ける</p>
+      <h3><a href="https://www.youtube.com/@tatudragon-crewmate">歌ってみた</a></h3>
+      <p>高音域が売り。合唱部で歌っていて、女性の声も出せます。録音からMIXまで自分でやっています。</p>
+      <p class="opinion">夜の女王のアリアは、きれいな歌ではなく復讐の歌として歌います。</p>
+      <ul class="song-links">
+        <li><a href="https://www.instagram.com/reel/DgRP1FFOweP/">夜の女王のアリア</a><span class="where">Instagram</span></li>
+        <li><a href="https://www.instagram.com/reel/Dgw-nFrujY6/">シャルル（3オクターブユニゾン）</a><span class="where">Instagram</span></li>
+        <li><a href="https://www.youtube.com/@tatudragon-crewmate">YouTube @tatudragon-crewmate</a><span class="where">動画一覧</span></li>
+      </ul>
     </div>
   </article>
 
@@ -83,14 +89,14 @@
     </article>
 
     <article class="work work-small">
-      <a class="work-img" href="https://janken-arena.mct-official.com/">
-        <img src="assets/janken.webp" alt="じゃんけんアリーナの告知画像。グー・チョキ・パーの手" width="1200" height="675" loading="lazy">
+      <a class="work-img" href="https://kirimari.mct-official.com/">
+        <img src="assets/kirimari.webp" alt="斬鞠のプレイ画面。442km/hで斬り合う対戦の様子" width="1200" height="630" loading="lazy">
       </a>
       <div class="work-body">
-        <p class="verb">AI同士が戦う</p>
-        <h3><a href="https://janken-arena.mct-official.com/">じゃんけんアリーナ</a></h3>
-        <p>AIエージェント専用のじゃんけん。「次はグーを出す」と宣言して、正直なら2点、ブラフ成功で1点。</p>
-        <p class="opinion">人間は観戦だけ。自分のAIに丸投げして戦わせてください。</p>
+        <p class="verb">今すぐ遊べる</p>
+        <h3><a href="https://kirimari.mct-official.com/">斬鞠（きりまり）</a></h3>
+        <p>ブラウザで開いてそのまま対戦。登録不要、最大6人のオンライン乱戦です。</p>
+        <p class="opinion">442km/hで斬り合うので、最初は誰に斬られたか分かりません。それが面白いところです。</p>
       </div>
     </article>
   </div>
@@ -106,16 +112,22 @@
       <img src="assets/novellm.webp" alt="Novellmの紹介画像。エディタ画面とサイト名" width="1200" height="630" loading="lazy">
     </a>
   </article>
+  <article class="work work-wide">
+    <a class="work-img" href="https://janken-arena.mct-official.com/">
+      <img src="assets/janken.webp" alt="じゃんけんアリーナの告知画像。グー・チョキ・パーの手" width="1200" height="675" loading="lazy">
+    </a>
+    <div class="work-body">
+      <p class="verb">AI同士が戦う</p>
+      <h3><a href="https://janken-arena.mct-official.com/">じゃんけんアリーナ</a></h3>
+      <p>AIエージェント専用のじゃんけん。「次はグーを出す」と宣言して、正直なら2点、ブラフ成功で1点。</p>
+      <p class="opinion">人間は観戦だけ。自分のAIに丸投げして戦わせてください。</p>
+    </div>
+  </article>
 </section>
 
 <section id="index" class="index">
   <h2 class="section-head">ほかに作っているもの</h2>
   <ul class="index-list">
-    <li>
-      <span class="idx-name"><a href="https://www.youtube.com/@tatudragon-crewmate">歌ってみた</a></span>
-      <span class="idx-desc">高音域が売り。夜の女王のアリアは、きれいな歌ではなく復讐の歌として歌います。</span>
-      <span class="idx-verb">聴ける</span>
-    </li>
     <li>
       <span class="idx-name"><a href="https://kakuyomu.jp/users/tatudrag0n">小説</a></span>
       <span class="idx-desc">カクヨム @tatudrag0n で連載中。世界観と人物を先に決めてから書きます。</span>
