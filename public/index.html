@@ -12,11 +12,11 @@
 <meta property="og:title" content="tatudragon">
 <meta property="og:description" content="代表作は高音域の歌ってみた。夜の女王のアリア、シャルル3オクターブユニゾン。ほかにMifron、Novellm、斬鞠、LINEスタンプ。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
-<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217r">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217s">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217r">
-<script src="assets/main.js?v=20261217r" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217s">
+<script src="assets/main.js?v=20261217s" defer></script>
 </head>
 <body>
 
@@ -34,9 +34,9 @@
    <div class="ring" id="ring">
     <a class="panel is-selected" role="option" aria-selected="true" href="https://www.youtube.com/@tatudragon-crewmate" target="_blank" rel="noopener">
       <span class="panel-media">
-        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217r" aria-label="歌ってみたのモンタージュ動画">
-          <source src="assets/hero.webm?v=20261217r" type="video/webm">
-          <source src="assets/hero.mp4?v=20261217r" type="video/mp4">
+        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217s" aria-label="歌ってみたのモンタージュ動画">
+          <source src="assets/hero.webm?v=20261217s" type="video/webm">
+          <source src="assets/hero.mp4?v=20261217s" type="video/mp4">
         </video>
         <span class="uta" aria-hidden="true">うた</span>
       </span>
@@ -66,8 +66,9 @@
   </div>
   <svg class="stand" viewBox="0 0 420 70" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="210" cy="36" rx="202" ry="28"/><path d="M90 14 L66 48 M150 9 L128 54 M210 8 L210 56 M270 9 L292 54 M330 14 L354 48"/></svg>
   <div class="remote-plane">
-  <svg class="remote-shape" viewBox="0 0 720 780" preserveAspectRatio="none" aria-hidden="true"><path d="M64 10 Q360 0 656 10 Q700 14 706 58 L712 748 Q712 772 684 772 L36 772 Q8 772 8 748 L14 58 Q20 14 64 10 Z"/></svg>
+  <svg class="remote-shape" viewBox="0 0 440 1540" preserveAspectRatio="none" aria-hidden="true"><path d="M52 8 L388 8 Q432 8 432 52 L432 1488 Q432 1532 388 1532 L52 1532 Q8 1532 8 1488 L8 52 Q8 8 52 8 Z"/></svg>
   <div class="remote-btns">
+    <button type="button" class="rbtn power" id="power" aria-label="電源（動画の再生／停止）">⏻</button>
     <button type="button" class="rbtn num n1" data-select="0" aria-label="1番目の項目を選択">1</button>
     <button type="button" class="rbtn num n2" data-select="1" aria-label="2番目の項目を選択">2</button>
     <button type="button" class="rbtn num n3" data-select="2" aria-label="3番目の項目を選択">3</button>
@@ -78,10 +79,19 @@
     <button type="button" class="rbtn num n8" aria-label="8（対応する項目なし）">8</button>
     <button type="button" class="rbtn num n9" aria-label="9（対応する項目なし）">9</button>
     <button type="button" class="rbtn num n0" aria-label="0（対応する項目なし）">0</button>
-    <div class="remote-oval" aria-hidden="true"></div>
+    <button type="button" class="rbtn rocker rocker-l" data-step="-1" aria-label="前の項目"><span>＋</span><span>－</span></button>
+    <button type="button" class="rbtn rocker rocker-r" data-step="1" aria-label="次の項目"><span>＋</span><span>－</span></button>
+    <div class="dpad" aria-hidden="true"></div>
+    <button type="button" class="rbtn arrow up" data-step="-1" aria-label="前の項目">▲</button>
     <button type="button" class="rbtn arrow prev" data-step="-1" aria-label="前の項目">◀</button>
     <button type="button" class="rbtn decide" id="decide" aria-label="決定"></button>
     <button type="button" class="rbtn arrow next" data-step="1" aria-label="次の項目">▶</button>
+    <button type="button" class="rbtn arrow down" data-step="1" aria-label="次の項目">▼</button>
+    <div class="small-btns" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
   </div>
   </div>
 </header>
