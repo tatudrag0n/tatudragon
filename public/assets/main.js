@@ -33,6 +33,8 @@
     });
   }
 
+  var rbtns = Array.prototype.slice.call(document.querySelectorAll('.rbtn[data-seek]'));
+  var flash = document.getElementById('tvFlash');
   var current = -1;
   function setActive(t) {
     var next = -1;
@@ -42,6 +44,10 @@
       if (t >= start && t < end) next = i;
     });
     setProgress(t);
+    rbtns.forEach(function (b, i) {
+      b.classList.toggle('on', i === next);
+      b.setAttribute('aria-pressed', i === next ? 'true' : 'false');
+    });
     if (next === current) return;
     var prev = current;
     current = next;
@@ -100,14 +106,13 @@
     }
   }
 
-  video.addEventListener('play', function () {
-    pauseBtn.textContent = '動画を止める';
-    startTick();
-  });
-  video.addEventListener('pause', function () {
-    pauseBtn.textContent = '動画を再生する';
-    setActive(video.currentTime);
-  });
+  function setPowerBtn() {
+    var label = video.paused ? '動画を再生する' : '動画を止める';
+    pauseBtn.setAttribute('aria-label', label);
+    pauseBtn.querySelector('span').textContent = video.paused ? '▶' : '❚❚';
+  }
+  video.addEventListener('play', function () { setPowerBtn(); startTick(); });
+  video.addEventListener('pause', function () { setPowerBtn(); setActive(video.currentTime); });
   video.addEventListener('seeked', function () { setActive(video.currentTime); });
   pauseBtn.addEventListener('click', function () {
     if (video.paused) {
@@ -118,6 +123,19 @@
       userPaused = true;
       video.pause();
     }
+  });
+
+  rbtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      video.currentTime = parseFloat(b.getAttribute('data-seek')) + 0.01;
+      userPaused = false; autoPaused = false;
+      if (!reduced.matches) {
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+        if (flash) { flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); }
+      }
+      setActive(video.currentTime);
+    });
   });
 
   // ヒーローが画面外に出たら止め、戻ったら再開する
