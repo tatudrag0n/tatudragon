@@ -41,43 +41,66 @@
   applyMotionPreference();
   document.documentElement.classList.add('js');
 
-  // スタートメニュー: リモコン（方向ボタン）で選択、決定ボタンで遷移。
-  // 画面側の項目はリンクなので、JS無効でもそのまま開ける。
-  var items = Array.prototype.slice.call(document.querySelectorAll('.menu-item'));
+  // カルーセル: 中央が選択中、左右は前後の項目。リモコンの数字ボタン
+  // （1〜6）で選択が回り、決定ボタンで遷移。矢印キー・数字キー・Enter対応。
+  var items = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var numBtns = Array.prototype.slice.call(document.querySelectorAll('[data-select]'));
   var decide = document.getElementById('decide');
-  var selected = 0, COLS = 2;
+  var selected = 0;
+  function offsetOf(i) {
+    var n = items.length, d = (i - selected) % n;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    return d;
+  }
   function render() {
     items.forEach(function (item, i) {
-      item.classList.toggle('is-selected', i === selected);
-      item.setAttribute('aria-selected', i === selected ? 'true' : 'false');
+      var d = offsetOf(i), a = Math.abs(d);
+      item.classList.toggle('is-selected', d === 0);
+      item.setAttribute('aria-selected', d === 0 ? 'true' : 'false');
+      if (a > 2) {
+        item.style.transform = 'translateX(' + (d > 0 ? 195 : -195) + '%) rotateY(' + (d > 0 ? -60 : 60) + 'deg) scale(.5)';
+        item.style.opacity = '0';
+        item.style.pointerEvents = 'none';
+      } else {
+        var x = d * 84, ry = d * -42, sc = 1 - a * 0.2;
+        item.style.transform = 'translateX(' + x + '%) rotateY(' + ry + 'deg) scale(' + sc + ')';
+        item.style.opacity = a === 2 ? '.55' : '1';
+        item.style.pointerEvents = 'auto';
+        item.style.filter = a ? 'brightness(' + (1 - a * 0.18) + ')' : '';
+      }
+      item.style.zIndex = String(5 - a);
+    });
+    numBtns.forEach(function (btn, i) {
+      btn.classList.toggle('is-current', i === selected);
     });
   }
-  function move(dir) {
+  function select(i) {
     var n = items.length;
     if (!n) return;
-    if (dir === 'left') selected = (selected + n - 1) % n;
-    else if (dir === 'right') selected = (selected + 1) % n;
-    else if (dir === 'up') selected = (selected + n - COLS) % n;
-    else if (dir === 'down') selected = (selected + COLS) % n;
+    selected = ((i % n) + n) % n;
     render();
   }
   function go() {
     var item = items[selected];
     if (item) window.open(item.href, '_blank', 'noopener');
   }
-  document.querySelectorAll('[data-move]').forEach(function (btn) {
-    btn.addEventListener('click', function () { move(btn.getAttribute('data-move')); });
+  numBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { select(parseInt(btn.getAttribute('data-select'), 10)); });
   });
   if (decide) decide.addEventListener('click', go);
   items.forEach(function (item, i) {
-    item.addEventListener('focus', function () { selected = i; render(); });
-    item.addEventListener('mouseenter', function () { selected = i; render(); });
+    item.addEventListener('click', function (e) {
+      if (i !== selected) { e.preventDefault(); select(i); }
+    });
+    item.addEventListener('focus', function () { select(i); });
   });
   var start = document.querySelector('.start');
   if (start) {
     start.addEventListener('keydown', function (e) {
-      var dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
-      if (dirs[e.key]) { e.preventDefault(); move(dirs[e.key]); }
+      if (/^[1-6]$/.test(e.key)) { select(parseInt(e.key, 10) - 1); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(selected - 1); }
       else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('a,button'))) {
         e.preventDefault(); go();
       }
