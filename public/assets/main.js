@@ -12,6 +12,27 @@
   // .js は初回active確定後に付ける。先に付けると静的表示（全件opacity:1）
   // から非activeが遷移で消えていき、字幕が半透明に重なって見える。
 
+  // カットの進行バー（字幕チップ内）。currentTimeから決定的に決める。
+  var bars = items.map(function (li) {
+    var a = li.querySelector('a');
+    if (!a) return null;
+    var bar = document.createElement('span');
+    bar.className = 'cap-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    a.appendChild(bar);
+    return bar;
+  });
+  function setProgress(t) {
+    items.forEach(function (li, i) {
+      if (!bars[i]) return;
+      var start = parseFloat(li.getAttribute('data-start'));
+      var end = parseFloat(li.getAttribute('data-end'));
+      var p = end > start ? (t - start) / (end - start) : 0;
+      p = Math.max(0, Math.min(1, p));
+      bars[i].style.transform = 'scaleX(' + p + ')';
+    });
+  }
+
   var current = -1;
   function setActive(t) {
     var next = -1;
@@ -20,11 +41,20 @@
       var end = parseFloat(li.getAttribute('data-end'));
       if (t >= start && t < end) next = i;
     });
+    setProgress(t);
     if (next === current) return;
+    var prev = current;
     current = next;
     items.forEach(function (li, i) {
       var on = i === next;
       li.classList.toggle('active', on);
+      // 去る側は上へ抜ける（入る側は下からバネでせり上がる）
+      if (i === prev && !on) {
+        li.classList.add('leaving');
+        setTimeout(function () { li.classList.remove('leaving'); }, 400);
+      } else if (on) {
+        li.classList.remove('leaving');
+      }
       var a = li.querySelector('a');
       if (reduced.matches) {
         li.removeAttribute('aria-hidden');
@@ -106,6 +136,55 @@
       });
     }, { threshold: 0 });
     io.observe(video);
+  }
+
+  // スクロールスクラブ視差: スクロール量から決定的に位置を決めるので
+  // 逆スクロールでもそのまま戻る（漂うキーフレームは使わない）。
+  var parImgs = Array.prototype.slice.call(document.querySelectorAll('.work-img img'));
+  var heroMedia = video.parentNode;
+  var parQueued = false;
+  function updateParallax() {
+    parQueued = false;
+    if (reduced.matches) return;
+    var vh = window.innerHeight || 1;
+    parImgs.forEach(function (img) {
+      var r = img.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      // 画面中央を基準に -1..1。フレーム内で ±4.5% 動く（拡大分が余白）
+      var p = (r.top + r.height / 2 - vh / 2) / vh;
+      p = Math.max(-1, Math.min(1, p));
+      img.style.setProperty('--par', (p * -4.5).toFixed(3));
+    });
+    var hr = heroMedia.getBoundingClientRect();
+    if (hr.bottom > 0) {
+      var hp = Math.max(0, Math.min(1, -hr.top / (hr.height || 1)));
+      video.style.setProperty('--hero-par', (hp * 56).toFixed(1) + 'px');
+    }
+  }
+  function queueParallax() {
+    if (!parQueued) {
+      parQueued = true;
+      requestAnimationFrame(updateParallax);
+    }
+  }
+  window.addEventListener('scroll', queueParallax, { passive: true });
+  window.addEventListener('resize', queueParallax);
+  queueParallax();
+
+  // 作品カードのスクロールイン（一回だけ）
+  var works = Array.prototype.slice.call(document.querySelectorAll('.work'));
+  if ('IntersectionObserver' in window && !reduced.matches) {
+    var wio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          wio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    works.forEach(function (w) { wio.observe(w); });
+  } else {
+    works.forEach(function (w) { w.classList.add('in'); });
   }
 
   if (reduced.addEventListener) reduced.addEventListener('change', applyMotionPreference);
