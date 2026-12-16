@@ -12,61 +12,39 @@
 <meta property="og:title" content="tatudragon">
 <meta property="og:description" content="代表作は高音域の歌ってみた。夜の女王のアリア、シャルル3オクターブユニゾン。ほかにMifron、Novellm、斬鞠、LINEスタンプ。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
-<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217f">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217h">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217f">
-<script src="assets/main.js?v=20261217f" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217h">
+<script src="assets/main.js?v=20261217h" defer></script>
 </head>
 <body>
 <a class="skip" href="#works">作品へ移動</a>
 
-<header class="hero">
-  <div class="hero-band">
-    <div class="hero-title"><h1>tatudragon</h1></div>
-    <nav class="hero-links" aria-label="主なリンク">
-      <a href="https://x.com/tatudrag0n">X @tatudrag0n</a>
-      <a href="https://www.youtube.com/@tatudragon-crewmate">YouTube</a>
-      <a href="https://github.com/tatudrag0n">GitHub</a>
-    </nav>
+<header class="start">
+  <h1 class="visually-hidden">tatudragon</h1>
+  <!-- スケッチどおりのスタートメニュー -->
+  <svg class="shape shape-l1" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M78 6 L22 26 Q4 32 6 78 L10 112 L82 136 Z"/></svg>
+  <svg class="shape shape-l2" viewBox="0 0 80 140" preserveAspectRatio="none" aria-hidden="true"><path d="M74 8 L10 52 L58 134 Z"/></svg>
+  <div class="screen" id="screen">
+    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217h" aria-label="歌ってみた、斬鞠、Novellm、Mifron、LINEスタンプのモンタージュ動画。クリックで止まります。">
+      <source src="assets/hero.webm?v=20261217h" type="video/webm">
+      <source src="assets/hero.mp4?v=20261217h" type="video/mp4">
+    </video>
+    <span class="uta" aria-hidden="true">うた</span>
   </div>
-
-  <!-- スタートメニュー: テレビ＋リモコン（本人のスケッチ） -->
-  <div class="stage">
-    <div class="speaker speaker-l" aria-hidden="true"><span></span></div>
-    <div class="tv">
-      <div class="tv-screen">
-        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217f" aria-label="作品のモンタージュ動画。歌ってみた（夜の女王のアリア、Megalovania音MAD）、斬鞠、Novellm、Mifron、LINEスタンプの画面が順に映ります。">
-          <source src="assets/hero.webm?v=20261217f" type="video/webm">
-          <source src="assets/hero.mp4?v=20261217f" type="video/mp4">
-        </video>
-        <div class="tv-flash" id="tvFlash" aria-hidden="true"></div>
-        <div class="tv-osd" id="tvOsd" aria-hidden="true"></div>
-        <!-- 字幕＝作品リンク。JS有効時はカットに同期して1つだけ出る -->
-        <ul class="captions" id="captions">
-          <li data-start="0" data-end="3"><a href="https://www.instagram.com/reel/DgRP1FFOweP/">歌ってみた「夜の女王のアリア」</a></li>
-          <li data-start="3" data-end="6"><a href="https://www.youtube.com/@tatudragon-crewmate">Megalovania音MAD</a></li>
-          <li data-start="6" data-end="9"><a href="https://kirimari.mct-official.com/">斬鞠</a></li>
-          <li data-start="9" data-end="12"><a href="https://novellm.mct-official.com/">Novellm</a></li>
-          <li data-start="12" data-end="15"><a href="https://mifron.mct-official.com/">Mifron</a></li>
-          <li data-start="15" data-end="18"><a href="https://line.me/S/sticker/38554391">LINEスタンプ「まるトリ」</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="speaker speaker-r" aria-hidden="true"><span></span></div>
-    <div class="tv-stand" aria-hidden="true"></div>
-  </div>
-
-  <nav class="remote" aria-label="リンク">
-    <div class="remote-btns">
-      <a class="rbtn rbtn-main" href="https://www.youtube.com/@tatudragon-crewmate" target="_blank" rel="noopener">YouTube</a>
-      <a class="rbtn" href="https://www.instagram.com/tatudrag0n/" target="_blank" rel="noopener">Instagram</a>
-      <a class="rbtn" href="https://x.com/tatudrag0n" target="_blank" rel="noopener">X</a>
-      <a class="rbtn" href="https://github.com/tatudrag0n" target="_blank" rel="noopener">Github</a>
-      <a class="rbtn" href="https://mifron.mct-official.com/" target="_blank" rel="noopener">Mifron</a>
-      <a class="rbtn" href="https://crewmate.mct-official.com/" target="_blank" rel="noopener">Crewmate</a>
-    </div>
-    <button id="pauseBtn" class="rbtn-power" type="button" aria-label="動画を止める" hidden><span aria-hidden="true">❚❚</span></button>
+  <svg class="shape shape-r1" viewBox="0 0 60 120" preserveAspectRatio="none" aria-hidden="true"><path d="M14 6 L52 66 L12 114 Z"/></svg>
+  <svg class="shape shape-r2" viewBox="0 0 120 180" preserveAspectRatio="none" aria-hidden="true"><path d="M34 8 Q96 2 108 40 Q118 104 104 164 Q100 178 76 176 L30 174 Q16 172 18 120 L24 30 Q26 10 34 8 Z M40 20 L38 168"/></svg>
+  <svg class="stand" viewBox="0 0 420 70" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="210" cy="36" rx="202" ry="28"/><path d="M70 16 L46 46 M118 10 L88 52 M168 8 L140 54 M228 10 L208 52 M282 14 L268 48"/></svg>
+  <svg class="remote-shape" viewBox="0 0 740 430" preserveAspectRatio="none" aria-hidden="true"><path d="M210 14 Q370 2 520 16 Q610 70 668 210 Q716 330 738 428 L2 428 Q60 300 118 170 Q156 70 210 14 Z"/></svg>
+  <nav class="remote-btns" aria-label="リンク">
+    <a class="rbtn b-youtube" href="https://www.youtube.com/@tatudragon-crewmate" target="_blank" rel="noopener">YouTube</a>
+    <a class="rbtn b-instagram" href="https://www.instagram.com/tatudrag0n/" target="_blank" rel="noopener">Instagram</a>
+    <a class="rbtn b-x" href="https://x.com/tatudrag0n" target="_blank" rel="noopener">X</a>
+    <div class="remote-oval" aria-hidden="true"></div>
+    <a class="rbtn b-github" href="https://github.com/tatudrag0n" target="_blank" rel="noopener">Github</a>
+    <a class="rbtn b-mifron" href="https://mifron.mct-official.com/" target="_blank" rel="noopener">Mifron</a>
+    <a class="rbtn b-crewmate" href="https://crewmate.mct-official.com/" target="_blank" rel="noopener">Crewmate</a>
   </nav>
 </header>
 
