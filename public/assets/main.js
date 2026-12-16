@@ -33,8 +33,6 @@
     });
   }
 
-  var rbtns = Array.prototype.slice.call(document.querySelectorAll('.rbtn[data-seek]'));
-  var flash = document.getElementById('tvFlash');
   var current = -1;
   function setActive(t) {
     var next = -1;
@@ -44,10 +42,6 @@
       if (t >= start && t < end) next = i;
     });
     setProgress(t);
-    rbtns.forEach(function (b, i) {
-      b.classList.toggle('on', i === next);
-      b.setAttribute('aria-pressed', i === next ? 'true' : 'false');
-    });
     if (next === current) return;
     var prev = current;
     current = next;
@@ -125,18 +119,18 @@
     }
   });
 
-  rbtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      video.currentTime = parseFloat(b.getAttribute('data-seek')) + 0.01;
-      userPaused = false; autoPaused = false;
-      if (!reduced.matches) {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-        if (flash) { flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); }
-      }
-      setActive(video.currentTime);
+  // リモコンはリンク。触れた項目名だけ画面側（OSD）に出す。
+  var osd = document.getElementById('tvOsd');
+  if (osd) {
+    Array.prototype.forEach.call(document.querySelectorAll('.remote .rbtn'), function (a) {
+      function show() { osd.textContent = a.textContent; osd.classList.add('show'); }
+      function hide() { osd.classList.remove('show'); }
+      a.addEventListener('mouseenter', show);
+      a.addEventListener('mouseleave', hide);
+      a.addEventListener('focus', show);
+      a.addEventListener('blur', hide);
     });
-  });
+  }
 
   // ヒーローが画面外に出たら止め、戻ったら再開する
   // （本人が止めた場合は再開しない）。
