@@ -22,7 +22,8 @@
     }
   }
   if (screen) {
-    screen.addEventListener('click', function () {
+    screen.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return;
       if (video.paused) { userPaused = false; autoPaused = false; play(); }
       else { userPaused = true; video.pause(); }
     });
@@ -39,6 +40,50 @@
   if (reduced.addEventListener) reduced.addEventListener('change', applyMotionPreference);
   applyMotionPreference();
   document.documentElement.classList.add('js');
+
+  // スタートメニュー: リモコン（方向ボタン）で選択、決定ボタンで遷移。
+  // 画面側の項目はリンクなので、JS無効でもそのまま開ける。
+  var items = Array.prototype.slice.call(document.querySelectorAll('.menu-item'));
+  var decide = document.getElementById('decide');
+  var selected = 0, COLS = 2;
+  function render() {
+    items.forEach(function (item, i) {
+      item.classList.toggle('is-selected', i === selected);
+      item.setAttribute('aria-selected', i === selected ? 'true' : 'false');
+    });
+  }
+  function move(dir) {
+    var n = items.length;
+    if (!n) return;
+    if (dir === 'left') selected = (selected + n - 1) % n;
+    else if (dir === 'right') selected = (selected + 1) % n;
+    else if (dir === 'up') selected = (selected + n - COLS) % n;
+    else if (dir === 'down') selected = (selected + COLS) % n;
+    render();
+  }
+  function go() {
+    var item = items[selected];
+    if (item) window.open(item.href, '_blank', 'noopener');
+  }
+  document.querySelectorAll('[data-move]').forEach(function (btn) {
+    btn.addEventListener('click', function () { move(btn.getAttribute('data-move')); });
+  });
+  if (decide) decide.addEventListener('click', go);
+  items.forEach(function (item, i) {
+    item.addEventListener('focus', function () { selected = i; render(); });
+    item.addEventListener('mouseenter', function () { selected = i; render(); });
+  });
+  var start = document.querySelector('.start');
+  if (start) {
+    start.addEventListener('keydown', function (e) {
+      var dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+      if (dirs[e.key]) { e.preventDefault(); move(dirs[e.key]); }
+      else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('a,button'))) {
+        e.preventDefault(); go();
+      }
+    });
+  }
+  render();
 
   // スクロールスクラブ視差（作品画像）: スクロール量から決定的に決める
   var parImgs = Array.prototype.slice.call(document.querySelectorAll('.work-img img'));
