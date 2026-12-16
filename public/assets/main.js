@@ -50,8 +50,11 @@
 
   // カルーセル: 一点透視の3Dシーン。パネルは円弧上に
   // rotateY(θ) translateZ(R) で並び（θ=40deg刻み、R=60u）、向きは
-  // 追加の rotateY(-2.75θ) で輪の内側を向く（正味 -1.75θ）。
-  // 上下辺が奥行き方向に近づき、中央の消失点へ収束する。
+  // 追加の rotateY(+0.25θ) で正味 +1.25θ にする。左右パネルは
+  // 中央側の辺が手前に来て高く、外側の辺が奥へ逃げて低くなる
+  // （スケッチの左右の形。以前の正味 -1.75θ とは向きが逆で、
+  // 名前が読める幅になるよう角度の大きさは50degに抑えた）。
+  // 上下辺は中央の消失点へ収束する。
   // リング全体が rotateX(4deg) で上奥へ傾く。消失点は .start の
   // perspective-origin（中央パネルの中心）で、リモコン面と共有する。
   // 選択切替は角度 pos をバネで動かし、各パネルの位置は角度から
@@ -71,7 +74,7 @@
   function render() {
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
-      item.style.transform = 'translate(-50%,-50%) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(calc(var(--u) * ' + RADIUS + ')) rotateY(' + (-rel * STEP * 2.75).toFixed(3) + 'deg)';
+      item.style.transform = 'translate(-50%,-50%) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(calc(var(--u) * ' + RADIUS + ')) rotateY(' + (rel * STEP * 0.25).toFixed(3) + 'deg)';
       item.style.opacity = a >= 2.6 ? '0' : a > 2 ? String(1 - (a - 2) / 0.6 * 0.5) : a > 1 ? String(1 - (a - 1) * 0.45) : '1';
       item.style.filter = a > 0.02 ? 'brightness(' + (1 - Math.min(a, 2) * 0.16).toFixed(3) + ')' : '';
       item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
