@@ -106,10 +106,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   content:"";position:absolute;right:2.4cqw;bottom:1.1cqw;width:1.1cqw;height:1.1cqw;border-radius:50%;
   background:radial-gradient(circle at 35% 35%,#d8fbff,var(--accent) 55%,#0a7d8f);
   box-shadow:0 0 1.4cqw rgba(76,239,255,.9)}
-/* 台座: 金属の楕円＋接地影 */
-.stand{left:29%;top:50.3%;width:42%;height:6.5%;z-index:1;fill:url(#standGrad);stroke:rgba(30,30,34,.5);stroke-width:1.5;
-  filter:drop-shadow(0 1.8cqw 1.6cqw rgba(35,30,20,.45))}
-.stand path{stroke:rgba(255,255,255,.28);stroke-width:2;fill:none}
+/* パネルの落ち影: 横長楕円は台座ではなく、メニューの影。
+   ぼかした暗い楕円として床に落とす（金属表現・斜線はなし）。 */
+.stand{left:24%;top:50.3%;width:52%;height:6.5%;z-index:1;fill:rgba(35,30,20,.42);stroke:none;
+  filter:blur(1.6cqw)}
+.stand path{display:none}
 /* リモコン面: 実物は縦長長方形だが、手前に倒れた面として置くので
    下（手前）ほど大きく・広く見える。リングと同じ消失点で整合する。 */
 .remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(17deg);transform-origin:50% 57%}
