@@ -16,6 +16,8 @@
      画面内の移動はease-in-out、色はease。時間はこの2段だけ。 */
   --ease-out:cubic-bezier(.23,1,.32,1);
   --ease-in-out:cubic-bezier(.77,0,.175,1);
+  /* バネ近似: 終点を行き過ぎて戻る。字幕チップと入場にだけ使う */
+  --spring:cubic-bezier(.34,1.4,.64,1);
   --dur-fast:160ms;
   --dur:300ms;
 }
@@ -36,8 +38,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 
 /* ---------- hero ---------- */
 .hero{position:relative;border-bottom:4px solid var(--line)}
-.hero-media{position:relative;height:min(72svh,760px);min-height:340px;background:#101010}
+.hero-media{position:relative;height:min(72svh,760px);min-height:340px;background:#101010;overflow:hidden}
 .hero-media video{width:100%;height:100%;object-fit:cover;display:block}
+/* スクロールスクラブ視差: JSが--hero-par(px)をスクロール量から決定的に決める。
+   拡大しておくのは移動で端が見えないため。 */
+.js:not(.reduced) .hero-media video{transform:translateY(var(--hero-par,0px)) scale(1.08)}
 .pause{
   position:absolute;right:14px;top:14px;
   font:inherit;font-size:14px;line-height:1.4;
@@ -67,14 +72,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   background:transparent;color:#fff;
   transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease,transform var(--dur-fast) var(--ease-out);
 }
-.hero-links a:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.hero-links a:hover{background:var(--accent);border-color:var(--accent);color:var(--ink);transform:translateY(-3px)}
 .hero-links a:active{transform:scale(.96)}
 
-/* ヒーロー入場: 一回だけ、transformのみ（opacity開始はLCPを遅らせる）、
-   3段スタッガーで合計400ms以内。 */
-@keyframes hero-rise{from{transform:translateY(14px)}to{transform:translateY(0)}}
-.hero-title h1{animation:hero-rise 360ms var(--ease-out) both}
-.hero-links{animation:hero-rise 360ms var(--ease-out) 120ms both}
+/* ヒーロー入場: 一回だけ、移動主体（フェードイン単体は使わない）。
+   黒帯の下端でマスクし、バネでせり上がって少し行き過ぎて収まる。 */
+.hero-band{overflow:clip}
+@keyframes hero-rise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.hero-title h1{animation:hero-rise 720ms var(--spring) both}
+@keyframes hero-rise-sm{from{transform:translateY(48px)}to{transform:translateY(0)}}
+.hero-links{animation:hero-rise-sm 640ms var(--spring) 140ms both}
 
 /* 字幕: 既定(JS無効/reduced-motion)は全件の静的な行 */
 .captions{
@@ -97,19 +104,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .js .captions li{
   position:absolute;left:clamp(18px,5vw,64px);bottom:0;
   max-width:calc(100% - clamp(36px,10vw,128px));
-  opacity:0;transform:translateY(10px);
+  opacity:0;transform:translateY(30px) scale(.94);
+  transform-origin:left bottom;
   pointer-events:none;
 }
 /* 初回active確定後にJSが.readyを付けるまで遷移させない
-   （初回ロードで字幕が半透明に重なって見える問題の対策） */
+   （初回ロードで字幕が半透明に重なって見える問題の対策）。
+   入る側はバネでせり上がり、去る側は上へ抜ける。文字自体は跳ねない。 */
 .js.ready .captions li{
-  transition:opacity 180ms ease,transform 260ms var(--ease-out);
+  transition:opacity 200ms ease,transform 340ms var(--ease-out);
 }
+.js.ready .captions li.active{
+  transition:opacity 160ms ease,transform 560ms var(--spring);
+}
+.js .captions li.leaving{transform:translateY(-18px) scale(.97)}
 .js .captions li.active{
-  opacity:1;transform:translateY(0);pointer-events:auto;
+  opacity:1;transform:translateY(0) scale(1);pointer-events:auto;
 }
 .js .captions a{
-  display:inline-block;
+  display:inline-block;position:relative;overflow:hidden;
   background:var(--paper);color:var(--ink);
   border:3px solid var(--line);
   box-shadow:6px 6px 0 var(--line);
@@ -119,6 +132,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 }
 .js .captions a:hover,.js .captions a:focus-visible{background:var(--accent)}
 .js .captions a:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--line)}
+/* カットの進行バー: JSが動画currentTimeからscaleXを決定的に決める */
+.cap-progress{
+  position:absolute;left:0;bottom:0;width:100%;height:6px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left center;
+  pointer-events:none;
+}
+.reduced .cap-progress{display:none}
 /* reduced-motion: 動画は止め、字幕は全件出す */
 .reduced .captions{position:static;height:auto;padding:0 clamp(18px,5vw,64px) 22px;background:var(--paper);pointer-events:auto}
 .reduced .captions li,.js.ready.reduced .captions li{position:static;max-width:none;opacity:1;transform:none;pointer-events:auto;transition:none}
@@ -136,16 +156,34 @@ main{display:block}
   border-bottom:4px solid var(--line);padding-bottom:14px;
 }
 .work{margin-bottom:56px}
+/* スクロールイン: 画面に入った作品が一回だけ、移動主体でせり上がる。
+   JSが.inを付ける。JS無効時は通常表示のまま。 */
+.js:not(.reduced) .work{transform:translateY(44px)}
+.js:not(.reduced) .work.in{transform:translateY(0);transition:transform 640ms var(--spring)}
 .work-img{
   display:block;border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);
+  overflow:hidden;
   transition:transform var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out);
 }
+/* 視差はimg（JSが--parを%で決める）、ホバー拡大は内側ラッパーに分離する */
+.work-img-inner{display:block;transition:transform 480ms var(--ease-out)}
+.work-img:hover .work-img-inner,.work-img:focus-visible .work-img-inner{transform:scale(1.04)}
 .work-img img{display:block;width:100%;height:auto}
+.js:not(.reduced) .work-img img{transform:translateY(calc(var(--par,0) * 1%)) scale(1.14)}
 .work-img:hover,.work-img:focus-visible{box-shadow:4px 4px 0 var(--line);transform:translate(4px,4px)}
 .work-img:active{box-shadow:1px 1px 0 var(--line);transform:translate(7px,7px);transition-duration:var(--dur-fast)}
-.work h3{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.25}
-.work h3 a{text-decoration:none;border-bottom:4px solid var(--accent);transition:border-bottom-color var(--dur-fast) ease}
-.work h3 a:hover{border-bottom-color:var(--accent-ink)}
+.work h3{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.25;transition:transform 380ms var(--ease-out)}
+.work:hover h3{transform:translateX(10px)}
+/* 下線スイープ: シアンの下線の上を濃いシアンが左から走る */
+.work h3 a,.idx-name a,.footer nav a{
+  background-image:linear-gradient(var(--accent-ink),var(--accent-ink));
+  background-repeat:no-repeat;background-position:left bottom;background-size:0% 4px;
+  transition:background-size 320ms var(--ease-out);
+}
+.work h3 a:hover,.work h3 a:focus-visible,
+.idx-name a:hover,.idx-name a:focus-visible,
+.footer nav a:hover,.footer nav a:focus-visible{background-size:100% 4px}
+.work h3 a{text-decoration:none;border-bottom:4px solid var(--accent)}
 
 .work-big{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:center}
 .work-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:start}
@@ -160,9 +198,9 @@ main{display:block}
   gap:8px 28px;align-items:baseline;
   padding:16px 4px;border-bottom:2px solid var(--line);
 }
-.idx-name{font-size:22px;font-weight:800}
-.idx-name a{text-decoration:none;border-bottom:3px solid var(--accent);transition:border-bottom-color var(--dur-fast) ease}
-.idx-name a:hover{border-bottom-color:var(--accent-ink)}
+.idx-name{font-size:22px;font-weight:800;display:inline-block;transition:transform 320ms var(--ease-out)}
+.index-list li:hover .idx-name{transform:translateX(14px)}
+.idx-name a{text-decoration:none;border-bottom:3px solid var(--accent)}
 .stamp-band{
   display:block;width:min(760px,100%);height:auto;
   margin:36px 0 64px auto;
@@ -175,8 +213,7 @@ main{display:block}
   padding:44px clamp(18px,5vw,64px) 52px;margin-top:24px;
 }
 .footer nav{display:flex;flex-wrap:wrap;gap:10px 34px}
-.footer nav a{font-weight:700;text-decoration:none;border-bottom:3px solid var(--accent);padding-bottom:1px;transition:border-bottom-color var(--dur-fast) ease}
-.footer nav a:hover{border-bottom-color:var(--accent-ink)}
+.footer nav a{font-weight:700;text-decoration:none;border-bottom:3px solid var(--accent);padding-bottom:1px}
 
 @media (max-width:820px){
   .hero-media{height:52svh;min-height:300px}
@@ -192,6 +229,11 @@ main{display:block}
 @media (prefers-reduced-motion:reduce){
   .hero-title h1,.hero-links{animation:none}
   .work-img,.work-img:hover,.work-img:active{transform:none;transition:none}
+  .work-img-inner,.work-img:hover .work-img-inner{transform:none;transition:none}
+  .work,.work:hover h3,.index-list li:hover .idx-name,
+  .song-links a:hover,.hero-links a:hover{transform:none;transition:none}
+  .js:not(.reduced) .work,.js:not(.reduced) .work-img img,
+  .js:not(.reduced) .hero-media video{transform:none}
   .pause:active,.hero-links a:active{transform:none}
 }
 
@@ -199,6 +241,6 @@ main{display:block}
 .song-links a{
   display:inline-block;text-decoration:none;font-weight:800;font-size:18px;
   border-bottom:4px solid var(--accent);padding-bottom:1px;
-  transition:border-bottom-color var(--dur-fast) ease,background-color var(--dur-fast) ease;
+  transition:background-color var(--dur-fast) ease,transform 320ms var(--ease-out);
 }
-.song-links a:hover,.song-links a:focus-visible{background:var(--accent)}
+.song-links a:hover,.song-links a:focus-visible{background:var(--accent);transform:translateX(10px)}
