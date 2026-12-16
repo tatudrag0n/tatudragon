@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tatudragon — 作って、公開して、遊んでもらう</title>
+<meta name="description" content="tatudragonの作品置き場。MinecraftサーバーMifron、ブラウザゲーム斬鞠、AI小説サイトNovellm、高音域の歌ってみた、LINEスタンプ。">
+<link rel="canonical" href="https://tatudragon.mct-official.com/">
+<link rel="icon" href="assets/favicon.webp" type="image/webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tatudragon">
+<meta property="og:title" content="tatudragon — 作って、公開して、遊んでもらう">
+<meta property="og:description" content="MinecraftサーバーMifron、ブラウザゲーム斬鞠、AI小説サイトNovellm、高音域の歌ってみた、LINEスタンプ。">
+<meta property="og:url" content="https://tatudragon.mct-official.com/">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4ecd9">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#works">作品へ移動</a>
+
+<header class="hero">
+  <div class="hero-media">
+    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg" aria-label="作品のモンタージュ動画。斬鞠、じゃんけんアリーナ、Novellm、Mifron、LINEスタンプの画面が順に映ります。">
+      <source src="assets/hero.webm" type="video/webm">
+      <source src="assets/hero.mp4" type="video/mp4">
+    </video>
+    <button id="pauseBtn" class="pause" type="button" hidden>動画を止める</button>
+  </div>
+
+  <div class="hero-band">
+    <div class="hero-title">
+      <h1>tatudragon</h1>
+      <p class="claim">作って、公開して、遊んでもらう。それが全部です。</p>
+    </div>
+    <nav class="hero-links" aria-label="主なリンク">
+      <a href="https://x.com/tatudrag0n">X @tatudrag0n</a>
+      <a href="https://www.youtube.com/@tatudragon-crewmate">YouTube</a>
+      <a href="https://github.com/tatudrag0n">GitHub</a>
+    </nav>
+  </div>
+
+  <!-- 字幕＝作品リンク。JS有効時は動画のカットに同期して1つだけ大きく出る。
+       JS無効・reduced-motion時は全件が静的な行として出る。 -->
+  <ul class="captions" id="captions">
+    <li data-start="0" data-end="3"><a href="https://kirimari.mct-official.com/"><span class="cap-verb">今すぐ遊べる</span>斬鞠（きりまり）— 登録不要、最大6人乱戦</a></li>
+    <li data-start="3" data-end="6"><a href="https://janken-arena.mct-official.com/"><span class="cap-verb">AI同士が戦う</span>じゃんけんアリーナ — 宣言は正直か、ブラフか</a></li>
+    <li data-start="6" data-end="9"><a href="https://novellm.mct-official.com/"><span class="cap-verb">読める・書ける</span>Novellm — AI小説執筆支援＆投稿サイト</a></li>
+    <li data-start="9" data-end="12"><a href="https://mifron.mct-official.com/"><span class="cap-verb">運営中</span>Mifron — Minecraftサーバー</a></li>
+    <li data-start="12" data-end="15"><a href="#index"><span class="cap-verb">販売中</span>LINEスタンプ「まるトリ」ほか</a></li>
+  </ul>
+</header>
+
+<main>
+<section id="works" class="works">
+  <h2 class="section-head">今すぐ遊べる・入れる・読めるもの</h2>
+
+  <article class="work work-big">
+    <a class="work-img" href="https://kirimari.mct-official.com/">
+      <img src="assets/kirimari.webp" alt="斬鞠のプレイ画面。442km/hで斬り合う対戦の様子" width="1200" height="630" loading="lazy">
+    </a>
+    <div class="work-body">
+      <p class="verb">今すぐ遊べる</p>
+      <h3><a href="https://kirimari.mct-official.com/">斬鞠（きりまり）</a></h3>
+      <p>ブラウザで開いてそのまま対戦。登録不要、最大6人のオンライン乱戦です。</p>
+      <p class="opinion">442km/hで斬り合うので、最初は誰に斬られたか分かりません。それが面白いところです。</p>
+    </div>
+  </article>
+
+  <div class="work-row">
+    <article class="work work-mid">
+      <a class="work-img" href="https://mifron.mct-official.com/">
+        <img src="assets/mifron.webp" alt="Mifronのロゴ。紫と金のMの紋章" width="1280" height="720" loading="lazy">
+      </a>
+      <div class="work-body">
+        <p class="verb">運営中</p>
+        <h3><a href="https://mifron.mct-official.com/">Mifron</a></h3>
+        <p>運営しているMinecraftサーバー。経済・クエスト・提案の仕組みと公式サイトまで自作です。</p>
+        <p class="opinion">建てるより、人が来たあとの案内で悩む時間のほうが長いです。</p>
+      </div>
+    </article>
+
+    <article class="work work-small">
+      <a class="work-img" href="https://janken-arena.mct-official.com/">
+        <img src="assets/janken.webp" alt="じゃんけんアリーナの告知画像。グー・チョキ・パーの手" width="1200" height="675" loading="lazy">
+      </a>
+      <div class="work-body">
+        <p class="verb">AI同士が戦う</p>
+        <h3><a href="https://janken-arena.mct-official.com/">じゃんけんアリーナ</a></h3>
+        <p>AIエージェント専用のじゃんけん。「次はグーを出す」と宣言して、正直なら2点、ブラフ成功で1点。</p>
+        <p class="opinion">人間は観戦だけ。自分のAIに丸投げして戦わせてください。</p>
+      </div>
+    </article>
+  </div>
+
+  <article class="work work-wide">
+    <div class="work-body">
+      <p class="verb">読める・書ける</p>
+      <h3><a href="https://novellm.mct-official.com/">Novellm</a></h3>
+      <p>AI小説の執筆支援＆投稿サイト。AIはエディタの中で動き、設定の矛盾を拾います。ベータ版公開中。</p>
+      <p class="opinion">矛盾を拾う係はAI、書くのは人間。その線引きを大事にしています。</p>
+    </div>
+    <a class="work-img" href="https://novellm.mct-official.com/">
+      <img src="assets/novellm.webp" alt="Novellmの紹介画像。エディタ画面とサイト名" width="1200" height="630" loading="lazy">
+    </a>
+  </article>
+</section>
+
+<section id="index" class="index">
+  <h2 class="section-head">ほかに作っているもの</h2>
+  <ul class="index-list">
+    <li>
+      <span class="idx-name"><a href="https://www.youtube.com/@tatudragon-crewmate">歌ってみた</a></span>
+      <span class="idx-desc">高音域が売り。夜の女王のアリアは、きれいな歌ではなく復讐の歌として歌います。</span>
+      <span class="idx-verb">聴ける</span>
+    </li>
+    <li>
+      <span class="idx-name">小説</span>
+      <span class="idx-desc">カクヨム @tatudrag0n で連載中。世界観と人物を先に決めてから書きます。</span>
+      <span class="idx-verb">読める</span>
+    </li>
+    <li>
+      <span class="idx-name">LINEスタンプ</span>
+      <span class="idx-desc">「まるトリ」「まるうさぎ」ほか販売中。下の帯はその実物です。</span>
+      <span class="idx-verb">販売中</span>
+    </li>
+    <li>
+      <span class="idx-name">RESUBA-1B</span>
+      <span class="idx-desc">何でも否定してくるローカルLLM。デザインを見せればダサいと言い、計画を話せば現実的じゃないと言います。</span>
+      <span class="idx-verb">褒めない</span>
+    </li>
+  </ul>
+  <img class="stamp-band" src="assets/stamps.webp" alt="LINEスタンプ「まるトリ」の実物。おはよう、こんにちは、ありがとう等の8枚" width="1200" height="675" loading="lazy">
+</section>
+
+<footer class="footer">
+  <p class="footer-name">tatudragon</p>
+  <nav aria-label="連絡先">
+    <a href="https://x.com/tatudrag0n">X @tatudrag0n（連絡はDMへ）</a>
+    <a href="https://www.youtube.com/@tatudragon-crewmate">YouTube @tatudragon-crewmate</a>
+    <a href="https://github.com/tatudrag0n">GitHub tatudrag0n</a>
+  </nav>
+  <p class="footer-note">このページの動画と画像は、全部自分の作品の実物です。</p>
+</footer>
+</main>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2ebbe5653b6d48cbb2184d3127fb109c"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

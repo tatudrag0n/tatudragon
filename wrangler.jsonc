@@ -1,0 +1,11 @@
+{
+  // assets-only Worker。Custom Domain (tatudragon.mct-official.com) は
+  // Cloudflare ダッシュボード側で付け替え済みのため、routes は書かない
+  // (書くと既存の付け替えを上書きする恐れがある)。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tatudragon",
+  "compatibility_date": "2026-09-11",
+  "assets": {
+    "directory": "./public"
+  }
+}
