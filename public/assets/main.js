@@ -9,7 +9,8 @@
   if (!video || items.length === 0) return;
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  document.documentElement.classList.add('js');
+  // .js は初回active確定後に付ける。先に付けると静的表示（全件opacity:1）
+  // から非activeが遷移で消えていき、字幕が半透明に重なって見える。
 
   var current = -1;
   function setActive(t) {
@@ -109,4 +110,11 @@
 
   if (reduced.addEventListener) reduced.addEventListener('change', applyMotionPreference);
   applyMotionPreference();
+  document.documentElement.classList.add('js');
+  // 初期状態が描画されてから遷移を有効化する
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      document.documentElement.classList.add('ready');
+    });
+  });
 })();
