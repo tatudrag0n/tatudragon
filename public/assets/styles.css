@@ -74,11 +74,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
    左右の項目はスケッチどおり縦長・細幅で、強く横を向く（Y軸回転大）。
    高さは中央とほぼ同じまま、見かけの幅だけ細くなる。 */
 .panel:nth-child(1){transform:none;z-index:5}
-.panel:nth-child(2){transform:translateX(86%) rotateY(-64deg) scale(.92);z-index:4;filter:brightness(.82)}
-.panel:nth-child(3){transform:translateX(118%) rotateY(-76deg) scale(.8);z-index:3;opacity:.55;filter:brightness(.65)}
-.panel:nth-child(4){transform:translateX(150%) rotateY(-80deg) scale(.7);z-index:1;opacity:0;pointer-events:none}
-.panel:nth-child(5){transform:translateX(-118%) rotateY(76deg) scale(.8);z-index:3;opacity:.55;filter:brightness(.65)}
-.panel:nth-child(6){transform:translateX(-86%) rotateY(64deg) scale(.92);z-index:4;filter:brightness(.82)}
+.panel:nth-child(2){transform:translateX(86%) rotateY(64deg) scale(.92);z-index:4;filter:brightness(.82)}
+.panel:nth-child(3){transform:translateX(118%) rotateY(76deg) scale(.8);z-index:3;opacity:.55;filter:brightness(.65)}
+.panel:nth-child(4){transform:translateX(150%) rotateY(80deg) scale(.7);z-index:1;opacity:0;pointer-events:none}
+.panel:nth-child(5){transform:translateX(-118%) rotateY(-76deg) scale(.8);z-index:3;opacity:.55;filter:brightness(.65)}
+.panel:nth-child(6){transform:translateX(-86%) rotateY(-64deg) scale(.92);z-index:4;filter:brightness(.82)}
 .panel-media{position:relative;flex:1;min-height:0;border-radius:1.8cqw;overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.9)}
 .panel-media img,.panel-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -104,11 +104,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   filter:drop-shadow(0 1.8cqw 1.6cqw rgba(35,30,20,.45))}
 .stand path{stroke:rgba(255,255,255,.28);stroke-width:2;fill:none}
 /* リモコン本体: 黒樹脂の筐体 */
-.remote-shape{left:0;top:57%;width:100%;height:56%;z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
+.remote-shape{left:34.5%;top:56.5%;width:31%;height:58%;z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
   filter:drop-shadow(0 -1cqw 2.4cqw rgba(30,26,18,.35))}
 .remote-btns{position:absolute;inset:0;z-index:2}
 .remote-oval{
-  position:absolute;left:18%;top:83%;width:64%;height:27%;
+  position:absolute;left:36.8%;top:84.5%;width:26.4%;height:24%;
   border-radius:50%;
   background:radial-gradient(90% 130% at 50% 18%,#3d3d42,#1b1b1e 70%);
   box-shadow:
@@ -135,18 +135,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .rbtn:active{transform:translate(-50%,-44%) scale(.96);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -.4cqw 1cqw rgba(0,0,0,.6),0 .3cqw 0 #0c0c0e,0 .8cqw 1.4cqw rgba(0,0,0,.5)}
 /* テンキー: 123/456/789/0 の3列。1〜6だけ項目に対応し、7〜0は無反応（押下感のみ） */
-.num{width:7.4cqw;height:7.4cqw;font-size:3.3cqw}
-.n1{left:37%;top:61.4%}.n2{left:50%;top:61.4%}.n3{left:63%;top:61.4%}
-.n4{left:37%;top:67.2%}.n5{left:50%;top:67.2%}.n6{left:63%;top:67.2%}
-.n7{left:37%;top:73%}.n8{left:50%;top:73%}.n9{left:63%;top:73%}
+.num{width:6.9cqw;height:6.9cqw;font-size:3.1cqw}
+.n1{left:40.5%;top:61.4%}.n2{left:50%;top:61.4%}.n3{left:59.5%;top:61.4%}
+.n4{left:40.5%;top:67.2%}.n5{left:50%;top:67.2%}.n6{left:59.5%;top:67.2%}
+.n7{left:40.5%;top:73%}.n8{left:50%;top:73%}.n9{left:59.5%;top:73%}
 .n0{left:50%;top:78.8%}
 .num.is-current{color:var(--accent);box-shadow:inset 0 0 0 .45cqw rgba(76,239,255,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -.8cqw 1.4cqw rgba(0,0,0,.55),0 .9cqw 0 #0c0c0e,0 1.6cqw 2.2cqw rgba(0,0,0,.5)}
 /* 矢印ボタン: 楕円の中で決定ボタンを左右対称に挟む */
-.arrow{width:8.5cqw;height:8.5cqw;font-size:3cqw}
-.arrow.prev{left:30%;top:92.5%}
-.arrow.next{left:70%;top:92.5%}
+.arrow{width:7.2cqw;height:7.2cqw;font-size:2.7cqw}
+.arrow.prev{left:41%;top:92.5%}
+.arrow.next{left:59%;top:92.5%}
 .decide{
-  left:50%;top:92.5%;width:16cqw;height:16cqw;
+  left:50%;top:92.5%;width:12.5cqw;height:12.5cqw;
   background:radial-gradient(90% 90% at 50% 26%,#6b6b72,#3a3a40 58%,#222226);
   box-shadow:
     inset 0 0 0 .7cqw rgba(255,255,255,.14),
