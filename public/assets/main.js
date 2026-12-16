@@ -59,11 +59,13 @@
       item.classList.toggle('is-selected', d === 0);
       item.setAttribute('aria-selected', d === 0 ? 'true' : 'false');
       if (a > 2) {
-        item.style.transform = 'translateX(' + (d > 0 ? 195 : -195) + '%) rotateY(' + (d > 0 ? -60 : 60) + 'deg) scale(.5)';
+        item.style.transform = 'translateX(' + (d > 0 ? 150 : -150) + '%) rotateY(' + (d > 0 ? -80 : 80) + 'deg) scale(.7)';
         item.style.opacity = '0';
         item.style.pointerEvents = 'none';
       } else {
-        var x = d * 84, ry = d * -42, sc = 1 - a * 0.2;
+        // 左右は縦長・細幅で強く横を向く（スケッチの向き）。高さはほぼ保つ
+        var pos = [null, { x: 86, ry: 64, sc: 0.92 }, { x: 118, ry: 76, sc: 0.8 }][a];
+        var x = pos ? d * pos.x : 0, ry = pos ? d * -pos.ry : 0, sc = pos ? pos.sc : 1;
         item.style.transform = 'translateX(' + x + '%) rotateY(' + ry + 'deg) scale(' + sc + ')';
         item.style.opacity = a === 2 ? '.55' : '1';
         item.style.pointerEvents = 'auto';
@@ -87,6 +89,10 @@
   }
   numBtns.forEach(function (btn) {
     btn.addEventListener('click', function () { select(parseInt(btn.getAttribute('data-select'), 10)); });
+  });
+  // 矢印ボタン: 選択を1つずつ回す。数字7〜0は対応項目なしで何もしない
+  Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (btn) {
+    btn.addEventListener('click', function () { select(selected + parseInt(btn.getAttribute('data-step'), 10)); });
   });
   if (decide) decide.addEventListener('click', go);
   items.forEach(function (item, i) {
