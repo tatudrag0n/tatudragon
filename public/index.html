@@ -12,11 +12,11 @@
 <meta property="og:title" content="tatudragon">
 <meta property="og:description" content="代表作は高音域の歌ってみた。夜の女王のアリア、シャルル3オクターブユニゾン。ほかにMifron、Novellm、斬鞠、LINEスタンプ。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
-<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217l">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217m">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217l">
-<script src="assets/main.js?v=20261217l" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217m">
+<script src="assets/main.js?v=20261217m" defer></script>
 </head>
 <body>
 <a class="skip" href="#works">作品へ移動</a>
@@ -30,34 +30,48 @@
 <linearGradient id="remoteGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45454c"/><stop offset=".18" stop-color="#2b2b30"/><stop offset=".7" stop-color="#17171a"/><stop offset="1" stop-color="#26262b"/></linearGradient>
 </defs></svg>
 
-  <svg class="shape shape-l1" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M78 6 L22 26 Q4 32 6 78 L10 112 L82 136 Z"/></svg>
-  <svg class="shape shape-l2" viewBox="0 0 80 140" preserveAspectRatio="none" aria-hidden="true"><path d="M74 8 L10 52 L58 134 Z"/></svg>
-  <div class="screen" id="screen">
-    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217l" aria-label="歌ってみた、斬鞠、Novellm、Mifron、LINEスタンプのモンタージュ動画。クリックで止まります。">
-      <source src="assets/hero.webm?v=20261217l" type="video/webm">
-      <source src="assets/hero.mp4?v=20261217l" type="video/mp4">
-    </video>
-    <div class="screen-ui">
-      <span class="uta" aria-hidden="true">うた</span>
-      <ul class="menu" id="menu" role="listbox" aria-label="メニュー">
-        <li><a class="menu-item is-selected" role="option" aria-selected="true" href="https://www.youtube.com/@tatudragon-crewmate" target="_blank" rel="noopener">YouTube</a></li>
-        <li><a class="menu-item" role="option" aria-selected="false" href="https://www.instagram.com/tatudrag0n/" target="_blank" rel="noopener">Instagram</a></li>
-        <li><a class="menu-item" role="option" aria-selected="false" href="https://x.com/tatudrag0n" target="_blank" rel="noopener">X</a></li>
-        <li><a class="menu-item" role="option" aria-selected="false" href="https://github.com/tatudrag0n" target="_blank" rel="noopener">Github</a></li>
-        <li><a class="menu-item" role="option" aria-selected="false" href="https://mifron.mct-official.com/" target="_blank" rel="noopener">Mifron</a></li>
-        <li><a class="menu-item" role="option" aria-selected="false" href="https://crewmate.mct-official.com/" target="_blank" rel="noopener">Crewmate</a></li>
-      </ul>
-    </div>
+  <!-- カルーセル: 中央が選択中、左右は前後の項目が傾いて部分的に見える -->
+  <div class="carousel" id="carousel" role="listbox" aria-label="メニュー">
+    <a class="panel is-selected" role="option" aria-selected="true" href="https://www.youtube.com/@tatudragon-crewmate" target="_blank" rel="noopener">
+      <span class="panel-media">
+        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217m" aria-label="歌ってみたのモンタージュ動画">
+          <source src="assets/hero.webm?v=20261217m" type="video/webm">
+          <source src="assets/hero.mp4?v=20261217m" type="video/mp4">
+        </video>
+        <span class="uta" aria-hidden="true">うた</span>
+      </span>
+      <span class="panel-name">YouTube</span>
+    </a>
+    <a class="panel" role="option" aria-selected="false" href="https://www.instagram.com/tatudrag0n/" target="_blank" rel="noopener">
+      <span class="panel-media"><img src="assets/sing.webp" alt="" width="1000" height="860"></span>
+      <span class="panel-name">Instagram</span>
+    </a>
+    <a class="panel" role="option" aria-selected="false" href="https://x.com/tatudrag0n" target="_blank" rel="noopener">
+      <span class="panel-media"><img src="assets/janken.webp" alt="" width="1200" height="675"></span>
+      <span class="panel-name">X</span>
+    </a>
+    <a class="panel" role="option" aria-selected="false" href="https://github.com/tatudrag0n" target="_blank" rel="noopener">
+      <span class="panel-media"><img src="assets/novellm.webp" alt="" width="1200" height="630"></span>
+      <span class="panel-name">Github</span>
+    </a>
+    <a class="panel" role="option" aria-selected="false" href="https://mifron.mct-official.com/" target="_blank" rel="noopener">
+      <span class="panel-media"><img src="assets/mifron.webp" alt="" width="1280" height="720"></span>
+      <span class="panel-name">Mifron</span>
+    </a>
+    <a class="panel" role="option" aria-selected="false" href="https://crewmate.mct-official.com/" target="_blank" rel="noopener">
+      <span class="panel-media"><img src="assets/stamps.webp" alt="" width="1200" height="675"></span>
+      <span class="panel-name">Crewmate</span>
+    </a>
   </div>
-  <svg class="shape shape-r1" viewBox="0 0 80 140" preserveAspectRatio="none" aria-hidden="true"><path d="M74 8 L10 52 L58 134 Z"/></svg>
-  <svg class="shape shape-r2" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M78 6 L22 26 Q4 32 6 78 L10 112 L82 136 Z"/></svg>
   <svg class="stand" viewBox="0 0 420 70" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="210" cy="36" rx="202" ry="28"/><path d="M90 14 L66 48 M150 9 L128 54 M210 8 L210 56 M270 9 L292 54 M330 14 L354 48"/></svg>
   <svg class="remote-shape" viewBox="0 0 740 430" preserveAspectRatio="none" aria-hidden="true"><path d="M220 14 Q370 2 520 14 Q610 70 668 210 Q716 330 738 428 L2 428 Q24 330 72 210 Q130 70 220 14 Z"/></svg>
   <div class="remote-btns">
-    <button type="button" class="rbtn d-up" data-move="up" aria-label="上へ">▲</button>
-    <button type="button" class="rbtn d-left" data-move="left" aria-label="左へ">◀</button>
-    <button type="button" class="rbtn d-right" data-move="right" aria-label="右へ">▶</button>
-    <button type="button" class="rbtn d-down" data-move="down" aria-label="下へ">▼</button>
+    <button type="button" class="rbtn num n1" data-select="0" aria-label="1番目の項目を選択">1</button>
+    <button type="button" class="rbtn num n2" data-select="1" aria-label="2番目の項目を選択">2</button>
+    <button type="button" class="rbtn num n3" data-select="2" aria-label="3番目の項目を選択">3</button>
+    <button type="button" class="rbtn num n4" data-select="3" aria-label="4番目の項目を選択">4</button>
+    <button type="button" class="rbtn num n5" data-select="4" aria-label="5番目の項目を選択">5</button>
+    <button type="button" class="rbtn num n6" data-select="5" aria-label="6番目の項目を選択">6</button>
     <div class="remote-oval" aria-hidden="true"></div>
     <button type="button" class="rbtn decide" id="decide" aria-label="決定"></button>
   </div>
