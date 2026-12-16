@@ -70,9 +70,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .carousel{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d}
 .ring{position:absolute;left:50%;top:31%;width:0;height:0;transform-style:preserve-3d;
   /* JS無効時の初期姿勢。translateY は傾きで中央パネルが上がる分の補正
-     （R=calc(var(--u)*60), tilt=10deg → 60*sin10°≒calc(var(--u)*10.4)）、translateZ(-R) で
+     （R=calc(var(--u)*60), tilt=4deg → 60*sin4°≒calc(var(--u)*4.2)）、translateZ(-R) で
      中央パネルを画面面（z=0）に戻す */
-  transform:translateY(calc(var(--u)*10.4)) translateZ(calc(var(--u)*-60)) rotateX(10deg)}
+  transform:translateY(calc(var(--u)*4.2)) translateZ(calc(var(--u)*-60)) rotateX(4deg)}
 .panel{
   position:absolute;left:0;top:0;width:calc(var(--u)*40);height:calc(var(--u)*42);pointer-events:auto;
   display:flex;flex-direction:column;text-decoration:none;color:#fff;
@@ -83,13 +83,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   backface-visibility:hidden;will-change:transform;
 }
 /* JS無効時の初期配置（先頭が中央）。θ=40deg刻み、R=calc(var(--u)*60) の円弧配置で
-   JSの計算式と同一。左右は鏡像対称。 */
+   JSの計算式と同一。パネルは輪の内側を向く（向きは -1.75θ）ので、
+   上下辺は奥行き方向に近づき、中央の消失点へ収束する。左右は鏡像対称。 */
 .panel:nth-child(1){transform:translate(-50%,-50%) rotateY(0deg) translateZ(calc(var(--u)*60))}
-.panel:nth-child(2){transform:translate(-50%,-50%) rotateY(40deg) translateZ(calc(var(--u)*60));filter:brightness(.85)}
-.panel:nth-child(3){transform:translate(-50%,-50%) rotateY(80deg) translateZ(calc(var(--u)*60));opacity:.5;filter:brightness(.68)}
-.panel:nth-child(4){transform:translate(-50%,-50%) rotateY(120deg) translateZ(calc(var(--u)*60));opacity:0;pointer-events:none}
-.panel:nth-child(5){transform:translate(-50%,-50%) rotateY(-80deg) translateZ(calc(var(--u)*60));opacity:.5;filter:brightness(.68)}
-.panel:nth-child(6){transform:translate(-50%,-50%) rotateY(-40deg) translateZ(calc(var(--u)*60));filter:brightness(.85)}
+.panel:nth-child(2){transform:translate(-50%,-50%) rotateY(40deg) translateZ(calc(var(--u)*60)) rotateY(-110deg);filter:brightness(.85)}
+.panel:nth-child(3){transform:translate(-50%,-50%) rotateY(80deg) translateZ(calc(var(--u)*60)) rotateY(-220deg);opacity:.5;filter:brightness(.68)}
+.panel:nth-child(4){transform:translate(-50%,-50%) rotateY(120deg) translateZ(calc(var(--u)*60)) rotateY(-330deg);opacity:0;pointer-events:none}
+.panel:nth-child(5){transform:translate(-50%,-50%) rotateY(-80deg) translateZ(calc(var(--u)*60)) rotateY(220deg);opacity:.5;filter:brightness(.68)}
+.panel:nth-child(6){transform:translate(-50%,-50%) rotateY(-40deg) translateZ(calc(var(--u)*60)) rotateY(110deg);filter:brightness(.85)}
 .panel-media{position:relative;flex:1;min-height:0;border-radius:calc(var(--u)*1.8);overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.9)}
 .panel-media img,.panel-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -110,18 +111,20 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   box-shadow:0 0 calc(var(--u)*1.4) rgba(76,239,255,.9)}
 /* パネルの落ち影: 横長楕円は台座ではなく、メニューの影。
    ぼかした暗い楕円として床に落とす（金属表現・斜線はなし）。 */
-.stand{left:calc(50% - var(--u)*26);top:53.5%;width:calc(var(--u)*52);height:6.5%;z-index:1;fill:rgba(35,30,20,.42);stroke:none;
-  filter:blur(calc(var(--u)*1.6))}
+.stand{left:calc(50% - min(44vw,var(--u)*36));top:51%;width:min(88vw,calc(var(--u)*72));height:9%;z-index:1;fill:rgba(28,23,14,.62);stroke:none;
+  filter:blur(calc(var(--u)*.9))}
 .stand path{display:none}
 /* リモコン面: 実物は縦長長方形だが、手前に倒れた面として置くので
    下（手前）ほど大きく・広く見える。リングと同じ消失点で整合する。 */
-.remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(17deg);transform-origin:50% 57%}
+.remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(22deg);transform-origin:50% 56%;
+  /* リモコン幅: スケッチどおり下半分の幅いっぱい。手前にあるため大きく見える */
+  --rw:min(96vw,calc(var(--u)*130))}
 /* リモコン本体: 黒樹脂の筐体（縦長長方形、側面は平行） */
-.remote-shape{left:calc(50% - var(--u)*15.5);top:57.5%;width:calc(var(--u)*31);height:62%;z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
+.remote-shape{left:calc(50% - var(--rw)/2);top:56%;width:var(--rw);height:68%;z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
   filter:drop-shadow(0 calc(var(--u)*-1) calc(var(--u)*2.4) rgba(30,26,18,.35))}
 .remote-btns{position:absolute;inset:0;z-index:2}
 .remote-oval{
-  position:absolute;left:calc(50% - var(--u)*13.2);top:82.5%;width:calc(var(--u)*26.4);height:24%;
+  position:absolute;left:calc(50% - var(--rw)*.39);top:80%;width:calc(var(--rw)*.78);height:27%;
   border-radius:50%;
   background:radial-gradient(90% 130% at 50% 18%,#3d3d42,#1b1b1e 70%);
   box-shadow:
@@ -148,18 +151,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .rbtn:active{transform:translate(-50%,-44%) scale(.96);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 calc(var(--u)*-.4) calc(var(--u)*1) rgba(0,0,0,.6),0 calc(var(--u)*.3) 0 #0c0c0e,0 calc(var(--u)*.8) calc(var(--u)*1.4) rgba(0,0,0,.5)}
 /* テンキー: 123/456/789/0 の3列。1〜6だけ項目に対応し、7〜0は無反応（押下感のみ） */
-.num{width:calc(var(--u)*6.9);height:calc(var(--u)*6.9);font-size:calc(var(--u)*3.1)}
-.n1{left:calc(50% - var(--u)*9.5);top:61.4%}.n2{left:50%;top:61.4%}.n3{left:calc(50% + var(--u)*9.5);top:61.4%}
-.n4{left:calc(50% - var(--u)*9.5);top:67.2%}.n5{left:50%;top:67.2%}.n6{left:calc(50% + var(--u)*9.5);top:67.2%}
-.n7{left:calc(50% - var(--u)*9.5);top:73%}.n8{left:50%;top:73%}.n9{left:calc(50% + var(--u)*9.5);top:73%}
+.num{width:min(calc(var(--rw)*.15),calc(var(--u)*8.6));height:min(calc(var(--rw)*.15),calc(var(--u)*8.6));font-size:calc(var(--u)*3.7)}
+.n1{left:calc(50% - var(--rw)*.31);top:61.4%}.n2{left:50%;top:61.4%}.n3{left:calc(50% + var(--rw)*.31);top:61.4%}
+.n4{left:calc(50% - var(--rw)*.31);top:67.2%}.n5{left:50%;top:67.2%}.n6{left:calc(50% + var(--rw)*.31);top:67.2%}
+.n7{left:calc(50% - var(--rw)*.31);top:73%}.n8{left:50%;top:73%}.n9{left:calc(50% + var(--rw)*.31);top:73%}
 .n0{left:50%;top:78.8%}
 .num.is-current{color:var(--accent);box-shadow:inset 0 0 0 calc(var(--u)*.45) rgba(76,239,255,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 calc(var(--u)*-.8) calc(var(--u)*1.4) rgba(0,0,0,.55),0 calc(var(--u)*.9) 0 #0c0c0e,0 calc(var(--u)*1.6) calc(var(--u)*2.2) rgba(0,0,0,.5)}
 /* 矢印ボタン: 楕円の中で決定ボタンを左右対称に挟む */
-.arrow{width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);font-size:calc(var(--u)*2.7)}
-.arrow.prev{left:calc(50% - var(--u)*9);top:90%}
-.arrow.next{left:calc(50% + var(--u)*9);top:90%}
+.arrow{width:min(calc(var(--rw)*.15),calc(var(--u)*8.8));height:min(calc(var(--rw)*.15),calc(var(--u)*8.8));font-size:calc(var(--u)*3.1)}
+.arrow.prev{left:calc(50% - var(--rw)*.27);top:90%}
+.arrow.next{left:calc(50% + var(--rw)*.27);top:90%}
 .decide{
-  left:50%;top:90%;width:calc(var(--u)*12.5);height:calc(var(--u)*12.5);
+  left:50%;top:90%;width:min(calc(var(--rw)*.22),calc(var(--u)*14.5));height:min(calc(var(--rw)*.22),calc(var(--u)*14.5));
   background:radial-gradient(90% 90% at 50% 26%,#6b6b72,#3a3a40 58%,#222226);
   box-shadow:
     inset 0 0 0 calc(var(--u)*.7) rgba(255,255,255,.14),
