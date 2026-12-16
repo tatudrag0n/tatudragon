@@ -41,47 +41,71 @@
   applyMotionPreference();
   document.documentElement.classList.add('js');
 
-  // カルーセル: 中央が選択中、左右は前後の項目。リモコンの数字ボタン
-  // （1〜6）で選択が回り、決定ボタンで遷移。矢印キー・数字キー・Enter対応。
+  // カルーセル: 一点透視の3Dシーン。パネルは円弧上に
+  // rotateY(θ) translateZ(R) で並び（θ=40deg刻み、R=60cqw）、
+  // リング全体が rotateX(10deg) で上奥へ傾く。消失点は .start の
+  // perspective-origin（中央パネルの中心）で、リモコン面と共有する。
+  // 選択切替は角度 pos をバネで動かし、各パネルの位置は角度から
+  // 決定的に計算する（個別の拡大縮小・台形変形はしない）。
   var items = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   var numBtns = Array.prototype.slice.call(document.querySelectorAll('[data-select]'));
   var decide = document.getElementById('decide');
+  var STEP = 40, RADIUS = 60, TILT = 10;
   var selected = 0;
-  function offsetOf(i) {
-    var n = items.length, d = (i - selected) % n;
+  var pos = 0, targetPos = 0, velocity = 0, animating = false, lastTime = 0;
+  function wrapRel(d) {
+    var n = items.length;
+    d = ((d % n) + n) % n;
     if (d > n / 2) d -= n;
-    if (d < -n / 2) d += n;
     return d;
   }
   function render() {
     items.forEach(function (item, i) {
-      var d = offsetOf(i), a = Math.abs(d);
-      item.classList.toggle('is-selected', d === 0);
-      item.setAttribute('aria-selected', d === 0 ? 'true' : 'false');
-      if (a > 2) {
-        item.style.transform = 'translateX(' + (d > 0 ? 150 : -150) + '%) rotateY(' + (d > 0 ? 80 : -80) + 'deg) scale(.7)';
-        item.style.opacity = '0';
-        item.style.pointerEvents = 'none';
-      } else {
-        // 左右は縦長・細幅で強く横を向く（スケッチの向き）。高さはほぼ保つ
-        var pos = [null, { x: 86, ry: 64, sc: 0.92 }, { x: 118, ry: 76, sc: 0.8 }][a];
-        var x = pos ? d * pos.x : 0, ry = pos ? d * pos.ry : 0, sc = pos ? pos.sc : 1;
-        item.style.transform = 'translateX(' + x + '%) rotateY(' + ry + 'deg) scale(' + sc + ')';
-        item.style.opacity = a === 2 ? '.55' : '1';
-        item.style.pointerEvents = 'auto';
-        item.style.filter = a ? 'brightness(' + (1 - a * 0.18) + ')' : '';
-      }
-      item.style.zIndex = String(5 - a);
+      var rel = wrapRel(i - pos), a = Math.abs(rel);
+      item.style.transform = 'translate(-50%,-50%) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(' + RADIUS + 'cqw)';
+      item.style.opacity = a >= 2.6 ? '0' : a > 2 ? String(1 - (a - 2) / 0.6 * 0.5) : a > 1 ? String(1 - (a - 1) * 0.45) : '1';
+      item.style.filter = a > 0.02 ? 'brightness(' + (1 - Math.min(a, 2) * 0.16).toFixed(3) + ')' : '';
+      item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
+      var isSel = i === selected;
+      item.classList.toggle('is-selected', isSel);
+      item.setAttribute('aria-selected', isSel ? 'true' : 'false');
     });
     numBtns.forEach(function (btn, i) {
       btn.classList.toggle('is-current', i === selected);
     });
   }
+  function tick(now) {
+    var dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    // バネ積分: stiffness/damping で行き過ぎて収まる
+    var stiffness = 90, damping = 16;
+    var accel = (targetPos - pos) * stiffness - velocity * damping;
+    velocity += accel * dt;
+    pos += velocity * dt;
+    if (Math.abs(targetPos - pos) < 0.0005 && Math.abs(velocity) < 0.0005) {
+      pos = targetPos; velocity = 0; animating = false;
+      render();
+      return;
+    }
+    render();
+    requestAnimationFrame(tick);
+  }
   function select(i) {
     var n = items.length;
     if (!n) return;
-    selected = ((i % n) + n) % n;
+    var next = ((i % n) + n) % n;
+    targetPos += wrapRel(next - selected);
+    selected = next;
+    if (reduced.matches) {
+      pos = targetPos; velocity = 0; render();
+      return;
+    }
     render();
+    if (!animating) {
+      animating = true;
+      lastTime = performance.now();
+      requestAnimationFrame(tick);
+    }
   }
   function go() {
     var item = items[selected];
