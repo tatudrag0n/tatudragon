@@ -70,13 +70,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   transition:transform 620ms var(--spring),opacity 300ms ease,filter 300ms ease;
   will-change:transform;
 }
-/* JS無効時の初期配置（先頭が中央） */
+/* JS無効時の初期配置（先頭が中央）。
+   左右の項目はスケッチどおり縦長・細幅で、強く横を向く（Y軸回転大）。
+   高さは中央とほぼ同じまま、見かけの幅だけ細くなる。 */
 .panel:nth-child(1){transform:none;z-index:5}
-.panel:nth-child(2){transform:translateX(84%) rotateY(-42deg) scale(.8);z-index:4;filter:brightness(.82)}
-.panel:nth-child(3){transform:translateX(148%) rotateY(-55deg) scale(.62);z-index:3;opacity:.55;filter:brightness(.65)}
-.panel:nth-child(4){transform:translateX(190%) rotateY(-60deg) scale(.5);z-index:1;opacity:0;pointer-events:none}
-.panel:nth-child(5){transform:translateX(-148%) rotateY(55deg) scale(.62);z-index:3;opacity:.55;filter:brightness(.65)}
-.panel:nth-child(6){transform:translateX(-84%) rotateY(42deg) scale(.8);z-index:4;filter:brightness(.82)}
+.panel:nth-child(2){transform:translateX(86%) rotateY(-64deg) scale(.92);z-index:4;filter:brightness(.82)}
+.panel:nth-child(3){transform:translateX(118%) rotateY(-76deg) scale(.8);z-index:3;opacity:.55;filter:brightness(.65)}
+.panel:nth-child(4){transform:translateX(150%) rotateY(-80deg) scale(.7);z-index:1;opacity:0;pointer-events:none}
+.panel:nth-child(5){transform:translateX(-118%) rotateY(76deg) scale(.8);z-index:3;opacity:.55;filter:brightness(.65)}
+.panel:nth-child(6){transform:translateX(-86%) rotateY(64deg) scale(.92);z-index:4;filter:brightness(.82)}
 .panel-media{position:relative;flex:1;min-height:0;border-radius:1.8cqw;overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.9)}
 .panel-media img,.panel-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -91,6 +93,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .panel-name{display:grid;place-items:center;height:7.5cqw;font-weight:800;font-size:3.6cqw;letter-spacing:.02em;
   color:#d8d8dc;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap}
 .panel.is-selected .panel-name{color:var(--accent)}
+/* 横を向いた左右パネルでは文字が横に潰れるので、大きめにして読める範囲を残す */
+.panel:not(.is-selected) .panel-name{font-size:4.6cqw}
 .panel.is-selected::before{ /* 電源LED */
   content:"";position:absolute;right:2.4cqw;bottom:1.1cqw;width:1.1cqw;height:1.1cqw;border-radius:50%;
   background:radial-gradient(circle at 35% 35%,#d8fbff,var(--accent) 55%,#0a7d8f);
@@ -104,7 +108,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   filter:drop-shadow(0 -1cqw 2.4cqw rgba(30,26,18,.35))}
 .remote-btns{position:absolute;inset:0;z-index:2}
 .remote-oval{
-  position:absolute;left:18%;top:79%;width:64%;height:27%;
+  position:absolute;left:18%;top:83%;width:64%;height:27%;
   border-radius:50%;
   background:radial-gradient(90% 130% at 50% 18%,#3d3d42,#1b1b1e 70%);
   box-shadow:
@@ -130,12 +134,19 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .rbtn:hover,.rbtn:focus-visible{color:var(--accent)}
 .rbtn:active{transform:translate(-50%,-44%) scale(.96);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -.4cqw 1cqw rgba(0,0,0,.6),0 .3cqw 0 #0c0c0e,0 .8cqw 1.4cqw rgba(0,0,0,.5)}
-.num{width:9cqw;height:9cqw;font-size:3.8cqw}
-.n1{left:36%;top:63.5%}.n2{left:50%;top:63.5%}.n3{left:64%;top:63.5%}
-.n4{left:36%;top:71%}.n5{left:50%;top:71%}.n6{left:64%;top:71%}
+/* テンキー: 123/456/789/0 の3列。1〜6だけ項目に対応し、7〜0は無反応（押下感のみ） */
+.num{width:7.4cqw;height:7.4cqw;font-size:3.3cqw}
+.n1{left:37%;top:61.4%}.n2{left:50%;top:61.4%}.n3{left:63%;top:61.4%}
+.n4{left:37%;top:67.2%}.n5{left:50%;top:67.2%}.n6{left:63%;top:67.2%}
+.n7{left:37%;top:73%}.n8{left:50%;top:73%}.n9{left:63%;top:73%}
+.n0{left:50%;top:78.8%}
 .num.is-current{color:var(--accent);box-shadow:inset 0 0 0 .45cqw rgba(76,239,255,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -.8cqw 1.4cqw rgba(0,0,0,.55),0 .9cqw 0 #0c0c0e,0 1.6cqw 2.2cqw rgba(0,0,0,.5)}
+/* 矢印ボタン: 楕円の中で決定ボタンを左右対称に挟む */
+.arrow{width:8.5cqw;height:8.5cqw;font-size:3cqw}
+.arrow.prev{left:30%;top:92.5%}
+.arrow.next{left:70%;top:92.5%}
 .decide{
-  left:50%;top:89.5%;width:17cqw;height:17cqw;
+  left:50%;top:92.5%;width:16cqw;height:16cqw;
   background:radial-gradient(90% 90% at 50% 26%,#6b6b72,#3a3a40 58%,#222226);
   box-shadow:
     inset 0 0 0 .7cqw rgba(255,255,255,.14),
