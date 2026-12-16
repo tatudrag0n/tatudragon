@@ -28,6 +28,13 @@
       else { userPaused = true; video.pause(); }
     });
   }
+  var power = document.getElementById('power');
+  if (power) {
+    power.addEventListener('click', function () {
+      if (video.paused) { userPaused = false; autoPaused = false; play(); }
+      else { userPaused = true; video.pause(); }
+    });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
