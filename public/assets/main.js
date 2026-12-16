@@ -42,7 +42,7 @@
   document.documentElement.classList.add('js');
 
   // カルーセル: 一点透視の3Dシーン。パネルは円弧上に
-  // rotateY(θ) translateZ(R) で並び（θ=40deg刻み、R=60cqw）、
+  // rotateY(θ) translateZ(R) で並び（θ=40deg刻み、R=60u）、
   // リング全体が rotateX(10deg) で上奥へ傾く。消失点は .start の
   // perspective-origin（中央パネルの中心）で、リモコン面と共有する。
   // 選択切替は角度 pos をバネで動かし、各パネルの位置は角度から
@@ -62,7 +62,7 @@
   function render() {
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
-      item.style.transform = 'translate(-50%,-50%) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(' + RADIUS + 'cqw)';
+      item.style.transform = 'translate(-50%,-50%) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(calc(var(--u) * ' + RADIUS + '))';
       item.style.opacity = a >= 2.6 ? '0' : a > 2 ? String(1 - (a - 2) / 0.6 * 0.5) : a > 1 ? String(1 - (a - 1) * 0.45) : '1';
       item.style.filter = a > 0.02 ? 'brightness(' + (1 - Math.min(a, 2) * 0.16).toFixed(3) + ')' : '';
       item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
