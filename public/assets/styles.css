@@ -10,6 +10,12 @@
   --amber:#e8a812;
   --line:#1c1913;
   --font:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",sans-serif;
+  /* モーショントークン: 汎用ease-in-outは使わない。入場は強いease-out、
+     画面内の移動はease-in-out、色はease。時間はこの2段だけ。 */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --dur-fast:160ms;
+  --dur:300ms;
 }
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
@@ -36,8 +42,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
   background:var(--paper);color:var(--ink);
   border:2px solid var(--line);border-radius:999px;
   padding:.35em 1em;cursor:pointer;
+  transition:background-color var(--dur-fast) ease,transform var(--dur-fast) var(--ease-out);
 }
 .pause:hover{background:var(--amber)}
+.pause:active{transform:scale(.96)}
 
 .hero-band{
   display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 40px;
@@ -56,8 +64,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
   text-decoration:none;font-weight:700;font-size:15px;
   border:2px solid var(--line);border-radius:999px;padding:.3em 1.1em;
   background:var(--paper);
+  transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease,transform var(--dur-fast) var(--ease-out);
 }
 .hero-links a:hover{background:var(--ink);color:var(--paper)}
+.hero-links a:active{transform:scale(.96)}
+
+/* ヒーロー入場: 一回だけ、transformのみ（opacity開始はLCPを遅らせる）、
+   3段スタッガーで合計400ms以内。 */
+@keyframes hero-rise{from{transform:translateY(14px)}to{transform:translateY(0)}}
+.hero-title h1{animation:hero-rise 360ms var(--ease-out) both}
+.claim{animation:hero-rise 360ms var(--ease-out) 60ms both}
+.hero-links{animation:hero-rise 360ms var(--ease-out) 120ms both}
 
 /* 字幕: 既定(JS無効/reduced-motion)は全件の静的な行 */
 .captions{
@@ -66,7 +83,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
   display:flex;flex-wrap:wrap;gap:8px 26px;
   background:var(--paper);
 }
-.captions a{text-decoration:none;font-weight:700;border-bottom:3px solid var(--amber);padding-bottom:1px}
+.captions a{text-decoration:none;font-weight:700;border-bottom:3px solid var(--amber);padding-bottom:1px;transition:border-bottom-color var(--dur-fast) ease}
 .captions a:hover{border-bottom-color:var(--red)}
 .cap-verb{
   display:inline-block;margin-right:.6em;
@@ -74,15 +91,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
   font-size:13px;font-weight:800;line-height:1.5;
   padding:.05em .6em;border-radius:3px;vertical-align:2px;
 }
-/* JS有効時: 動画に重なる大きな字幕を1つだけ出す */
+/* JS有効時: 動画に重なる大きな字幕を1つだけ出す。
+   切替はスナップさせず、全件を重ねて短くクロスフェードする
+   （文字は跳ねさせない。重なりは一瞬だけ）。 */
 .js .captions{
   position:absolute;left:0;right:0;
   bottom:calc(100% - min(72svh,760px) + 18px);
-  padding:0 clamp(18px,5vw,64px);
+  height:0;padding:0;
   pointer-events:none;background:transparent;
 }
-.js .captions li{display:none;pointer-events:auto}
-.js .captions li.active{display:block}
+.js .captions li{
+  position:absolute;left:clamp(18px,5vw,64px);bottom:0;
+  max-width:calc(100% - clamp(36px,10vw,128px));
+  opacity:0;transform:translateY(10px);
+  pointer-events:none;
+  transition:opacity 180ms ease,transform 260ms var(--ease-out);
+}
+.js .captions li.active{
+  opacity:1;transform:translateY(0);pointer-events:auto;
+}
 .js .captions a{
   display:inline-block;
   background:var(--paper);color:var(--ink);
@@ -90,11 +117,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
   box-shadow:6px 6px 0 var(--line);
   font-size:clamp(17px,2.4vw,24px);
   padding:.45em .9em;
+  transition:background-color var(--dur-fast) ease,transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out);
 }
-.js .captions a:hover{background:var(--amber)}
+.js .captions a:hover,.js .captions a:focus-visible{background:var(--amber)}
+.js .captions a:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--line)}
 /* reduced-motion: 動画は止め、字幕は全件出す */
-.reduced .captions{position:static;padding:0 clamp(18px,5vw,64px) 22px;background:var(--paper);pointer-events:auto}
-.reduced .captions li{display:block}
+.reduced .captions{position:static;height:auto;padding:0 clamp(18px,5vw,64px) 22px;background:var(--paper);pointer-events:auto}
+.reduced .captions li{position:static;max-width:none;opacity:1;transform:none;pointer-events:auto;transition:none}
 .reduced .captions a{
   background:transparent;border:0;box-shadow:none;
   font-size:17px;padding:0;border-bottom:3px solid var(--amber);
@@ -108,12 +137,16 @@ main{display:block}
   border-bottom:4px solid var(--line);padding-bottom:14px;
 }
 .work{margin-bottom:64px}
-.work-img{display:block;border:3px solid var(--line);box-shadow:8px 8px 0 var(--line)}
+.work-img{
+  display:block;border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);
+  transition:transform var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out);
+}
 .work-img img{display:block;width:100%;height:auto}
-.work-img:hover{box-shadow:4px 4px 0 var(--line);transform:translate(4px,4px)}
+.work-img:hover,.work-img:focus-visible{box-shadow:4px 4px 0 var(--line);transform:translate(4px,4px)}
+.work-img:active{box-shadow:1px 1px 0 var(--line);transform:translate(7px,7px);transition-duration:var(--dur-fast)}
 .verb{margin:0 0 6px;font-weight:800;color:var(--red)}
 .work h3{margin:0 0 8px;font-size:clamp(28px,4vw,44px);line-height:1.25}
-.work h3 a{text-decoration:none;border-bottom:4px solid var(--amber)}
+.work h3 a{text-decoration:none;border-bottom:4px solid var(--amber);transition:border-bottom-color var(--dur-fast) ease}
 .work h3 a:hover{border-bottom-color:var(--red)}
 .work p{margin:0 0 8px;max-width:42em}
 .opinion{color:var(--ink-soft);font-weight:700}
@@ -132,7 +165,7 @@ main{display:block}
   padding:20px 4px;border-bottom:2px solid var(--line);
 }
 .idx-name{font-size:22px;font-weight:800}
-.idx-name a{text-decoration:none;border-bottom:3px solid var(--amber)}
+.idx-name a{text-decoration:none;border-bottom:3px solid var(--amber);transition:border-bottom-color var(--dur-fast) ease}
 .idx-name a:hover{border-bottom-color:var(--red)}
 .idx-desc{color:var(--ink-soft)}
 .idx-verb{font-weight:800;color:var(--green);white-space:nowrap}
@@ -149,7 +182,7 @@ main{display:block}
 }
 .footer-name{margin:0 0 18px;font-size:34px;font-weight:800;line-height:1.1}
 .footer nav{display:flex;flex-wrap:wrap;gap:10px 34px}
-.footer nav a{font-weight:700;text-decoration:none;border-bottom:3px solid var(--amber);padding-bottom:1px}
+.footer nav a{font-weight:700;text-decoration:none;border-bottom:3px solid var(--amber);padding-bottom:1px;transition:border-bottom-color var(--dur-fast) ease}
 .footer nav a:hover{border-bottom-color:var(--red)}
 .footer-note{margin:26px 0 0;color:var(--paper-2)}
 
@@ -166,5 +199,7 @@ main{display:block}
   .stamp-band{margin-right:0}
 }
 @media (prefers-reduced-motion:reduce){
-  .work-img:hover{transform:none}
+  .hero-title h1,.claim,.hero-links{animation:none}
+  .work-img,.work-img:hover,.work-img:active{transform:none;transition:none}
+  .pause:active,.hero-links a:active{transform:none}
 }
