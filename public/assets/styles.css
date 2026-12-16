@@ -149,7 +149,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .power:hover,.power:focus-visible{color:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.5),0 calc(var(--u)*.7) 0 #5c0a04,0 calc(var(--u)*1.3) calc(var(--u)*1.8) rgba(0,0,0,.5)}
 /* テンキー: 123/456/789/0 の3列グリッド（写真の角丸長方形ボタン）。
    高さは行間隔（3.2svh）より小さくして縦に重ならない。1〜6だけ項目に対応 */
-.num{width:calc(var(--rw)*.28);height:2.7svh;font-size:calc(var(--u)*2.4)}
+.num{width:calc(var(--rw)*.28);height:2.7svh;font-size:min(calc(var(--u)*2.4),1.75svh);line-height:.95}
 .n1{left:calc(50% - var(--rw)*.305);top:57.5%}.n2{left:50%;top:57.5%}.n3{left:calc(50% + var(--rw)*.305);top:57.5%}
 .n4{left:calc(50% - var(--rw)*.305);top:60.7%}.n5{left:50%;top:60.7%}.n6{left:calc(50% + var(--rw)*.305);top:60.7%}
 .n7{left:calc(50% - var(--rw)*.305);top:63.9%}.n8{left:50%;top:63.9%}.n9{left:calc(50% + var(--rw)*.305);top:63.9%}
