@@ -24,7 +24,7 @@
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
 body{
-  margin:0;
+  margin:0;height:100svh;overflow:hidden;
   background:var(--paper);
   color:var(--ink);
   font-family:var(--font);
@@ -44,16 +44,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 /* リアル質感: 明るい部屋（壁＋床）、筐体・樹脂・金属の陰影。
    構造・対称・配置はスケッチどおりのまま、質感だけ写実寄りに。 */
 .start{
-  position:relative;margin:0 auto;
-  width:min(100vw,74svh);height:min(100svh,135.1vw);
-  container-type:inline-size;overflow:hidden;
+  position:relative;margin:0;
+  width:100vw;height:100svh;overflow:hidden;
+  /* 全画面シーンのスケール単位: 横長では高さ、縦長では幅に合わせて
+     メニューとリモコンが画面いっぱいに広がる */
+  --u:min(1.5vw,1.15svh);
   /* 一点透視: シーン全体で1つの消失点（中央パネルの中心高さ）。
      メニューリングもリモコン面も同じ perspective を共有する。 */
-  perspective:150cqw;perspective-origin:50% 33.25%;
+  perspective:calc(var(--u)*150);perspective-origin:50% 31%;
   background:
     radial-gradient(120% 55% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%),
     linear-gradient(180deg,#f2efe9 0%,#e7e3da 46%,#d9d2c4 57.5%,#c9bda6 58%,#b3a284 78%,#9a8a6e 100%);
-  box-shadow:inset 0 -18cqw 24cqw rgba(60,48,28,.18);
+  box-shadow:inset 0 calc(var(--u)*-18) calc(var(--u)*24) rgba(60,48,28,.18);
 }
 .start::after{ /* 床の照り返しと接地影のぼかし */
   content:"";position:absolute;left:6%;right:6%;top:55%;height:44%;pointer-events:none;
@@ -66,29 +68,29 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
    rotateX で上奥へ傾く（上の方が奥、下の方が手前の傾いた輪）。
    水平辺はすべて中央の消失点へ収束する。 */
 .carousel{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d}
-.ring{position:absolute;left:50%;top:33.25%;width:0;height:0;transform-style:preserve-3d;
+.ring{position:absolute;left:50%;top:31%;width:0;height:0;transform-style:preserve-3d;
   /* JS無効時の初期姿勢。translateY は傾きで中央パネルが上がる分の補正
-     （R=60cqw, tilt=10deg → 60*sin10°≒10.4cqw）、translateZ(-R) で
+     （R=calc(var(--u)*60), tilt=10deg → 60*sin10°≒calc(var(--u)*10.4)）、translateZ(-R) で
      中央パネルを画面面（z=0）に戻す */
-  transform:translateY(10.4cqw) translateZ(-60cqw) rotateX(10deg)}
+  transform:translateY(calc(var(--u)*10.4)) translateZ(calc(var(--u)*-60)) rotateX(10deg)}
 .panel{
-  position:absolute;left:0;top:0;width:40cqw;height:42cqw;pointer-events:auto;
+  position:absolute;left:0;top:0;width:calc(var(--u)*40);height:calc(var(--u)*42);pointer-events:auto;
   display:flex;flex-direction:column;text-decoration:none;color:#fff;
-  border-radius:3.2cqw;padding:1.6cqw 1.6cqw 0;
+  border-radius:calc(var(--u)*3.2);padding:calc(var(--u)*1.6) calc(var(--u)*1.6) 0;
   background:linear-gradient(155deg,#4a4a50 0%,#232327 34%,#101012 72%,#2c2c30 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.8),
-    0 1.2cqw 0 #060607,0 3.4cqw 4.5cqw rgba(25,22,18,.45);
+    0 calc(var(--u)*1.2) 0 #060607,0 calc(var(--u)*3.4) calc(var(--u)*4.5) rgba(25,22,18,.45);
   backface-visibility:hidden;will-change:transform;
 }
-/* JS無効時の初期配置（先頭が中央）。θ=40deg刻み、R=60cqw の円弧配置で
+/* JS無効時の初期配置（先頭が中央）。θ=40deg刻み、R=calc(var(--u)*60) の円弧配置で
    JSの計算式と同一。左右は鏡像対称。 */
-.panel:nth-child(1){transform:translate(-50%,-50%) rotateY(0deg) translateZ(60cqw)}
-.panel:nth-child(2){transform:translate(-50%,-50%) rotateY(40deg) translateZ(60cqw);filter:brightness(.85)}
-.panel:nth-child(3){transform:translate(-50%,-50%) rotateY(80deg) translateZ(60cqw);opacity:.5;filter:brightness(.68)}
-.panel:nth-child(4){transform:translate(-50%,-50%) rotateY(120deg) translateZ(60cqw);opacity:0;pointer-events:none}
-.panel:nth-child(5){transform:translate(-50%,-50%) rotateY(-80deg) translateZ(60cqw);opacity:.5;filter:brightness(.68)}
-.panel:nth-child(6){transform:translate(-50%,-50%) rotateY(-40deg) translateZ(60cqw);filter:brightness(.85)}
-.panel-media{position:relative;flex:1;min-height:0;border-radius:1.8cqw;overflow:hidden;background:#000;
+.panel:nth-child(1){transform:translate(-50%,-50%) rotateY(0deg) translateZ(calc(var(--u)*60))}
+.panel:nth-child(2){transform:translate(-50%,-50%) rotateY(40deg) translateZ(calc(var(--u)*60));filter:brightness(.85)}
+.panel:nth-child(3){transform:translate(-50%,-50%) rotateY(80deg) translateZ(calc(var(--u)*60));opacity:.5;filter:brightness(.68)}
+.panel:nth-child(4){transform:translate(-50%,-50%) rotateY(120deg) translateZ(calc(var(--u)*60));opacity:0;pointer-events:none}
+.panel:nth-child(5){transform:translate(-50%,-50%) rotateY(-80deg) translateZ(calc(var(--u)*60));opacity:.5;filter:brightness(.68)}
+.panel:nth-child(6){transform:translate(-50%,-50%) rotateY(-40deg) translateZ(calc(var(--u)*60));filter:brightness(.85)}
+.panel-media{position:relative;flex:1;min-height:0;border-radius:calc(var(--u)*1.8);overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.9)}
 .panel-media img,.panel-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .panel-media::after{ /* ガラスの斜め反射 */
@@ -97,87 +99,87 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
     linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 22%);
 }
 .uta{position:absolute;left:0;right:0;top:6%;text-align:center;pointer-events:none;line-height:1.1;z-index:1;
-  font-size:9cqw;font-weight:800;letter-spacing:.08em;padding-left:.08em;color:#fff;
-  text-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.65),0 0 2.6cqw rgba(0,0,0,.45)}
-.panel-name{display:grid;place-items:center;height:7.5cqw;font-weight:800;font-size:3.6cqw;letter-spacing:.02em;
+  font-size:calc(var(--u)*9);font-weight:800;letter-spacing:.08em;padding-left:.08em;color:#fff;
+  text-shadow:0 calc(var(--u)*.3) calc(var(--u)*1.2) rgba(0,0,0,.65),0 0 calc(var(--u)*2.6) rgba(0,0,0,.45)}
+.panel-name{display:grid;place-items:center;height:calc(var(--u)*7.5);font-weight:800;font-size:calc(var(--u)*3.6);letter-spacing:.02em;
   color:#d8d8dc;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap}
 .panel.is-selected .panel-name{color:var(--accent)}
 .panel.is-selected::before{ /* 電源LED */
-  content:"";position:absolute;right:2.4cqw;bottom:1.1cqw;width:1.1cqw;height:1.1cqw;border-radius:50%;
+  content:"";position:absolute;right:calc(var(--u)*2.4);bottom:calc(var(--u)*1.1);width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);border-radius:50%;
   background:radial-gradient(circle at 35% 35%,#d8fbff,var(--accent) 55%,#0a7d8f);
-  box-shadow:0 0 1.4cqw rgba(76,239,255,.9)}
+  box-shadow:0 0 calc(var(--u)*1.4) rgba(76,239,255,.9)}
 /* パネルの落ち影: 横長楕円は台座ではなく、メニューの影。
    ぼかした暗い楕円として床に落とす（金属表現・斜線はなし）。 */
-.stand{left:24%;top:50.3%;width:52%;height:6.5%;z-index:1;fill:rgba(35,30,20,.42);stroke:none;
-  filter:blur(1.6cqw)}
+.stand{left:calc(50% - var(--u)*26);top:53.5%;width:calc(var(--u)*52);height:6.5%;z-index:1;fill:rgba(35,30,20,.42);stroke:none;
+  filter:blur(calc(var(--u)*1.6))}
 .stand path{display:none}
 /* リモコン面: 実物は縦長長方形だが、手前に倒れた面として置くので
    下（手前）ほど大きく・広く見える。リングと同じ消失点で整合する。 */
 .remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(17deg);transform-origin:50% 57%}
 /* リモコン本体: 黒樹脂の筐体（縦長長方形、側面は平行） */
-.remote-shape{left:34.5%;top:56.5%;width:31%;height:62%;z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
-  filter:drop-shadow(0 -1cqw 2.4cqw rgba(30,26,18,.35))}
+.remote-shape{left:calc(50% - var(--u)*15.5);top:57.5%;width:calc(var(--u)*31);height:62%;z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
+  filter:drop-shadow(0 calc(var(--u)*-1) calc(var(--u)*2.4) rgba(30,26,18,.35))}
 .remote-btns{position:absolute;inset:0;z-index:2}
 .remote-oval{
-  position:absolute;left:36.8%;top:82.5%;width:26.4%;height:24%;
+  position:absolute;left:calc(50% - var(--u)*13.2);top:82.5%;width:calc(var(--u)*26.4);height:24%;
   border-radius:50%;
   background:radial-gradient(90% 130% at 50% 18%,#3d3d42,#1b1b1e 70%);
   box-shadow:
-    inset 0 1.2cqw 2.2cqw rgba(0,0,0,.75),
-    inset 0 -.5cqw 1cqw rgba(255,255,255,.14),
+    inset 0 calc(var(--u)*1.2) calc(var(--u)*2.2) rgba(0,0,0,.75),
+    inset 0 calc(var(--u)*-.5) calc(var(--u)*1) rgba(255,255,255,.14),
     0 1px 0 rgba(255,255,255,.16);
 }
 /* 無地ボタン: 樹脂の立体（上面ハイライト・側面影・押下で沈む） */
 .rbtn{
   position:absolute;transform:translate(-50%,-50%);
-  display:grid;place-items:center;width:10cqw;height:10cqw;padding:0;cursor:pointer;
-  font-family:inherit;font-weight:800;font-size:3.4cqw;line-height:1;color:#e8e8ea;
+  display:grid;place-items:center;width:calc(var(--u)*10);height:calc(var(--u)*10);padding:0;cursor:pointer;
+  font-family:inherit;font-weight:800;font-size:calc(var(--u)*3.4);line-height:1;color:#e8e8ea;
   background:radial-gradient(90% 90% at 50% 28%,#5a5a61,#333338 62%,#1e1e21);
   border:1px solid rgba(0,0,0,.85);border-radius:50%;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.4),
-    inset 0 -.8cqw 1.4cqw rgba(0,0,0,.55),
-    0 .9cqw 0 #0c0c0e,
-    0 1.6cqw 2.2cqw rgba(0,0,0,.5);
+    inset 0 calc(var(--u)*-.8) calc(var(--u)*1.4) rgba(0,0,0,.55),
+    0 calc(var(--u)*.9) 0 #0c0c0e,
+    0 calc(var(--u)*1.6) calc(var(--u)*2.2) rgba(0,0,0,.5);
   text-shadow:0 1px 2px rgba(0,0,0,.8);
   transition:transform 380ms var(--spring),box-shadow var(--dur-fast) ease,color var(--dur-fast) ease;
 }
 .rbtn:hover,.rbtn:focus-visible{color:var(--accent)}
 .rbtn:active{transform:translate(-50%,-44%) scale(.96);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -.4cqw 1cqw rgba(0,0,0,.6),0 .3cqw 0 #0c0c0e,0 .8cqw 1.4cqw rgba(0,0,0,.5)}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 calc(var(--u)*-.4) calc(var(--u)*1) rgba(0,0,0,.6),0 calc(var(--u)*.3) 0 #0c0c0e,0 calc(var(--u)*.8) calc(var(--u)*1.4) rgba(0,0,0,.5)}
 /* テンキー: 123/456/789/0 の3列。1〜6だけ項目に対応し、7〜0は無反応（押下感のみ） */
-.num{width:6.9cqw;height:6.9cqw;font-size:3.1cqw}
-.n1{left:40.5%;top:61.4%}.n2{left:50%;top:61.4%}.n3{left:59.5%;top:61.4%}
-.n4{left:40.5%;top:67.2%}.n5{left:50%;top:67.2%}.n6{left:59.5%;top:67.2%}
-.n7{left:40.5%;top:73%}.n8{left:50%;top:73%}.n9{left:59.5%;top:73%}
+.num{width:calc(var(--u)*6.9);height:calc(var(--u)*6.9);font-size:calc(var(--u)*3.1)}
+.n1{left:calc(50% - var(--u)*9.5);top:61.4%}.n2{left:50%;top:61.4%}.n3{left:calc(50% + var(--u)*9.5);top:61.4%}
+.n4{left:calc(50% - var(--u)*9.5);top:67.2%}.n5{left:50%;top:67.2%}.n6{left:calc(50% + var(--u)*9.5);top:67.2%}
+.n7{left:calc(50% - var(--u)*9.5);top:73%}.n8{left:50%;top:73%}.n9{left:calc(50% + var(--u)*9.5);top:73%}
 .n0{left:50%;top:78.8%}
-.num.is-current{color:var(--accent);box-shadow:inset 0 0 0 .45cqw rgba(76,239,255,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -.8cqw 1.4cqw rgba(0,0,0,.55),0 .9cqw 0 #0c0c0e,0 1.6cqw 2.2cqw rgba(0,0,0,.5)}
+.num.is-current{color:var(--accent);box-shadow:inset 0 0 0 calc(var(--u)*.45) rgba(76,239,255,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 calc(var(--u)*-.8) calc(var(--u)*1.4) rgba(0,0,0,.55),0 calc(var(--u)*.9) 0 #0c0c0e,0 calc(var(--u)*1.6) calc(var(--u)*2.2) rgba(0,0,0,.5)}
 /* 矢印ボタン: 楕円の中で決定ボタンを左右対称に挟む */
-.arrow{width:7.2cqw;height:7.2cqw;font-size:2.7cqw}
-.arrow.prev{left:41%;top:90%}
-.arrow.next{left:59%;top:90%}
+.arrow{width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);font-size:calc(var(--u)*2.7)}
+.arrow.prev{left:calc(50% - var(--u)*9);top:90%}
+.arrow.next{left:calc(50% + var(--u)*9);top:90%}
 .decide{
-  left:50%;top:90%;width:12.5cqw;height:12.5cqw;
+  left:50%;top:90%;width:calc(var(--u)*12.5);height:calc(var(--u)*12.5);
   background:radial-gradient(90% 90% at 50% 26%,#6b6b72,#3a3a40 58%,#222226);
   box-shadow:
-    inset 0 0 0 .7cqw rgba(255,255,255,.14),
-    inset 0 0 0 1.5cqw rgba(0,0,0,.45),
+    inset 0 0 0 calc(var(--u)*.7) rgba(255,255,255,.14),
+    inset 0 0 0 calc(var(--u)*1.5) rgba(0,0,0,.45),
     inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 -1.2cqw 2cqw rgba(0,0,0,.55),
-    0 1.2cqw 0 #0c0c0e,
-    0 2.2cqw 3cqw rgba(0,0,0,.55);
+    inset 0 calc(var(--u)*-1.2) calc(var(--u)*2) rgba(0,0,0,.55),
+    0 calc(var(--u)*1.2) 0 #0c0c0e,
+    0 calc(var(--u)*2.2) calc(var(--u)*3) rgba(0,0,0,.55);
 }
 .decide:hover,.decide:focus-visible{box-shadow:
-    inset 0 0 0 .7cqw rgba(76,239,255,.55),
-    inset 0 0 0 1.5cqw rgba(0,0,0,.45),
+    inset 0 0 0 calc(var(--u)*.7) rgba(76,239,255,.55),
+    inset 0 0 0 calc(var(--u)*1.5) rgba(0,0,0,.45),
     inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 -1.2cqw 2cqw rgba(0,0,0,.55),
-    0 1.2cqw 0 #0c0c0e,0 2.2cqw 3cqw rgba(0,0,0,.55)}
+    inset 0 calc(var(--u)*-1.2) calc(var(--u)*2) rgba(0,0,0,.55),
+    0 calc(var(--u)*1.2) 0 #0c0c0e,0 calc(var(--u)*2.2) calc(var(--u)*3) rgba(0,0,0,.55)}
 .decide:active{box-shadow:
-    inset 0 0 0 .7cqw rgba(76,239,255,.55),
-    inset 0 0 0 1.5cqw rgba(0,0,0,.45),
-    inset 0 -0.6cqw 1.4cqw rgba(0,0,0,.6),
-    0 .4cqw 0 #0c0c0e,0 1cqw 1.8cqw rgba(0,0,0,.5)}
+    inset 0 0 0 calc(var(--u)*.7) rgba(76,239,255,.55),
+    inset 0 0 0 calc(var(--u)*1.5) rgba(0,0,0,.45),
+    inset 0 calc(var(--u)*-0.6) calc(var(--u)*1.4) rgba(0,0,0,.6),
+    0 calc(var(--u)*.4) 0 #0c0c0e,0 calc(var(--u)*1) calc(var(--u)*1.8) rgba(0,0,0,.5)}
 
 /* ---------- works ---------- */
 main{display:block}
