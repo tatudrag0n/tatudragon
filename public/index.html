@@ -12,28 +12,18 @@
 <meta property="og:title" content="tatudragon">
 <meta property="og:description" content="代表作は高音域の歌ってみた。夜の女王のアリア、シャルル3オクターブユニゾン。ほかにMifron、Novellm、斬鞠、LINEスタンプ。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
-<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217d">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/poster.jpg?v=20261217e">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217d">
-<script src="assets/main.js?v=20261217d" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217e">
+<script src="assets/main.js?v=20261217e" defer></script>
 </head>
 <body>
 <a class="skip" href="#works">作品へ移動</a>
 
 <header class="hero">
-  <div class="hero-media">
-    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217d" aria-label="作品のモンタージュ動画。歌ってみた（夜の女王のアリア、Megalovania音MAD）、斬鞠、Novellm、Mifron、LINEスタンプの画面が順に映ります。">
-      <source src="assets/hero.webm?v=20261217d" type="video/webm">
-      <source src="assets/hero.mp4?v=20261217d" type="video/mp4">
-    </video>
-    <button id="pauseBtn" class="pause" type="button" hidden>動画を止める</button>
-  </div>
-
   <div class="hero-band">
-    <div class="hero-title">
-      <h1>tatudragon</h1>
-    </div>
+    <div class="hero-title"><h1>tatudragon</h1></div>
     <nav class="hero-links" aria-label="主なリンク">
       <a href="https://x.com/tatudrag0n">X @tatudrag0n</a>
       <a href="https://www.youtube.com/@tatudragon-crewmate">YouTube</a>
@@ -41,16 +31,42 @@
     </nav>
   </div>
 
-  <!-- 字幕＝作品リンク。JS有効時は動画のカットに同期して1つだけ大きく出る。
-       JS無効・reduced-motion時は全件が静的な行として出る。 -->
-  <ul class="captions" id="captions">
-    <li data-start="0" data-end="3"><a href="https://www.instagram.com/reel/DgRP1FFOweP/">歌ってみた「夜の女王のアリア」</a></li>
-    <li data-start="3" data-end="6"><a href="https://www.youtube.com/@tatudragon-crewmate">Megalovania音MAD</a></li>
-    <li data-start="6" data-end="9"><a href="https://kirimari.mct-official.com/">斬鞠</a></li>
-    <li data-start="9" data-end="12"><a href="https://novellm.mct-official.com/">Novellm</a></li>
-    <li data-start="12" data-end="15"><a href="https://mifron.mct-official.com/">Mifron</a></li>
-    <li data-start="15" data-end="18"><a href="https://line.me/S/sticker/38554391">LINEスタンプ「まるトリ」</a></li>
-  </ul>
+  <!-- スタートメニュー: テレビ＋リモコン（本人のスケッチ） -->
+  <div class="stage">
+    <div class="speaker speaker-l" aria-hidden="true"><span></span></div>
+    <div class="tv">
+      <div class="tv-screen">
+        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg?v=20261217e" aria-label="作品のモンタージュ動画。歌ってみた（夜の女王のアリア、Megalovania音MAD）、斬鞠、Novellm、Mifron、LINEスタンプの画面が順に映ります。">
+          <source src="assets/hero.webm?v=20261217e" type="video/webm">
+          <source src="assets/hero.mp4?v=20261217e" type="video/mp4">
+        </video>
+        <div class="tv-flash" id="tvFlash" aria-hidden="true"></div>
+        <!-- 字幕＝作品リンク。JS有効時はカットに同期して1つだけ出る -->
+        <ul class="captions" id="captions">
+          <li data-start="0" data-end="3"><a href="https://www.instagram.com/reel/DgRP1FFOweP/">歌ってみた「夜の女王のアリア」</a></li>
+          <li data-start="3" data-end="6"><a href="https://www.youtube.com/@tatudragon-crewmate">Megalovania音MAD</a></li>
+          <li data-start="6" data-end="9"><a href="https://kirimari.mct-official.com/">斬鞠</a></li>
+          <li data-start="9" data-end="12"><a href="https://novellm.mct-official.com/">Novellm</a></li>
+          <li data-start="12" data-end="15"><a href="https://mifron.mct-official.com/">Mifron</a></li>
+          <li data-start="15" data-end="18"><a href="https://line.me/S/sticker/38554391">LINEスタンプ「まるトリ」</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="speaker speaker-r" aria-hidden="true"><span></span></div>
+    <div class="tv-stand" aria-hidden="true"></div>
+  </div>
+
+  <div class="remote" role="group" aria-label="チャンネル">
+    <div class="remote-btns">
+      <button type="button" class="rbtn rbtn-uta" data-seek="0">うた</button>
+      <button type="button" class="rbtn" data-seek="3">Megalovania</button>
+      <button type="button" class="rbtn" data-seek="6">斬鞠</button>
+      <button type="button" class="rbtn" data-seek="9">Novellm</button>
+      <button type="button" class="rbtn" data-seek="12">Mifron</button>
+      <button type="button" class="rbtn" data-seek="15">LINEスタンプ</button>
+    </div>
+    <button id="pauseBtn" class="rbtn-power" type="button" aria-label="動画を止める" hidden><span aria-hidden="true">❚❚</span></button>
+  </div>
 </header>
 
 <main>
