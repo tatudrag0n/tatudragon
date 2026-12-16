@@ -59,13 +59,13 @@
       item.classList.toggle('is-selected', d === 0);
       item.setAttribute('aria-selected', d === 0 ? 'true' : 'false');
       if (a > 2) {
-        item.style.transform = 'translateX(' + (d > 0 ? 150 : -150) + '%) rotateY(' + (d > 0 ? -80 : 80) + 'deg) scale(.7)';
+        item.style.transform = 'translateX(' + (d > 0 ? 150 : -150) + '%) rotateY(' + (d > 0 ? 80 : -80) + 'deg) scale(.7)';
         item.style.opacity = '0';
         item.style.pointerEvents = 'none';
       } else {
         // 左右は縦長・細幅で強く横を向く（スケッチの向き）。高さはほぼ保つ
         var pos = [null, { x: 86, ry: 64, sc: 0.92 }, { x: 118, ry: 76, sc: 0.8 }][a];
-        var x = pos ? d * pos.x : 0, ry = pos ? d * -pos.ry : 0, sc = pos ? pos.sc : 1;
+        var x = pos ? d * pos.x : 0, ry = pos ? d * pos.ry : 0, sc = pos ? pos.sc : 1;
         item.style.transform = 'translateX(' + x + '%) rotateY(' + ry + 'deg) scale(' + sc + ')';
         item.style.opacity = a === 2 ? '.55' : '1';
         item.style.pointerEvents = 'auto';
