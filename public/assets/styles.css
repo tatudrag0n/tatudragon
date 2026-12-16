@@ -83,14 +83,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   backface-visibility:hidden;will-change:transform;
 }
 /* JS無効時の初期配置（先頭が中央）。θ=40deg刻み、R=calc(var(--u)*60) の円弧配置で
-   JSの計算式と同一。パネルは輪の内側を向く（向きは -1.75θ）ので、
-   上下辺は奥行き方向に近づき、中央の消失点へ収束する。左右は鏡像対称。 */
+   JSの計算式と同一。パネルの向きは正味 +1.25θ（追加回転は +0.25θ、隣は50deg）で、
+   左右パネルは中央側の辺が手前に来て高く、外側の辺が奥へ逃げて低くなる。
+   上下辺は中央の消失点へ収束する。左右は鏡像対称。 */
 .panel:nth-child(1){transform:translate(-50%,-50%) rotateY(0deg) translateZ(calc(var(--u)*60))}
-.panel:nth-child(2){transform:translate(-50%,-50%) rotateY(40deg) translateZ(calc(var(--u)*60)) rotateY(-110deg);filter:brightness(.85)}
-.panel:nth-child(3){transform:translate(-50%,-50%) rotateY(80deg) translateZ(calc(var(--u)*60)) rotateY(-220deg);opacity:.5;filter:brightness(.68)}
-.panel:nth-child(4){transform:translate(-50%,-50%) rotateY(120deg) translateZ(calc(var(--u)*60)) rotateY(-330deg);opacity:0;pointer-events:none}
-.panel:nth-child(5){transform:translate(-50%,-50%) rotateY(-80deg) translateZ(calc(var(--u)*60)) rotateY(220deg);opacity:.5;filter:brightness(.68)}
-.panel:nth-child(6){transform:translate(-50%,-50%) rotateY(-40deg) translateZ(calc(var(--u)*60)) rotateY(110deg);filter:brightness(.85)}
+.panel:nth-child(2){transform:translate(-50%,-50%) rotateY(40deg) translateZ(calc(var(--u)*60)) rotateY(10deg);filter:brightness(.85)}
+.panel:nth-child(3){transform:translate(-50%,-50%) rotateY(80deg) translateZ(calc(var(--u)*60)) rotateY(20deg);opacity:.5;filter:brightness(.68)}
+.panel:nth-child(4){transform:translate(-50%,-50%) rotateY(120deg) translateZ(calc(var(--u)*60)) rotateY(30deg);opacity:0;pointer-events:none}
+.panel:nth-child(5){transform:translate(-50%,-50%) rotateY(-80deg) translateZ(calc(var(--u)*60)) rotateY(-20deg);opacity:.5;filter:brightness(.68)}
+.panel:nth-child(6){transform:translate(-50%,-50%) rotateY(-40deg) translateZ(calc(var(--u)*60)) rotateY(-10deg);filter:brightness(.85)}
 .panel-media{position:relative;flex:1;min-height:0;border-radius:calc(var(--u)*1.8);overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.9)}
 .panel-media img,.panel-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -115,10 +116,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   filter:blur(calc(var(--u)*.9))}
 .stand path{display:none}
 /* リモコン面: 実物（本人が送ったELECOMリモコン写真）の造形。
-   筐体は縦長で細い（幅:高さ約1:3.5）、手前に倒れた面として置くので
-   下（手前）ほど大きく・広く見え、下部は画面下端でクロップされる。
+   筐体は縦長で細い（幅:高さ約1:3.5）。床に寝かせた面として
+   rotateX(46deg) で強く手前に倒すので、ボタンは縦に潰れて見え、
+   下（手前）ほど大きく・広く見える。下部は画面下端でクロップされる。
    リングと同じ消失点で整合する。左右対称・中央配置。 */
-.remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(22deg);transform-origin:50% 58%;
+.remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(46deg);transform-origin:50% 58%;
   --rw:min(88vw,calc(var(--u)*32))}
 /* リモコン本体: 黒樹脂の筐体。床へ落ちる影付き */
 .remote-shape{left:calc(50% - var(--rw)/2);top:51.4%;width:var(--rw);height:calc(var(--rw)*3.5);z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
