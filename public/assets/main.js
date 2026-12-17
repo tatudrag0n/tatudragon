@@ -117,10 +117,10 @@
 
   // 起動ムービー: CSSアニメーション（約5.2秒）が本体。ここでは
   // クリック/キー/タップでの即スキップ、メモリカウント、
-  // 終了後の後片付けだけを行う。毎回再生し、再生しないのは
-  // reduced-motion のときだけ（boot.js が描画前に決めている）。
+  // 終了後の後片付けだけを行う。省略条件なしで毎回再生する
+  // （reduced-motion でも再生する。本人の明示希望）。
   var boot = document.getElementById('boot');
-  if (boot && !document.documentElement.classList.contains('boot-off')) {
+  if (boot) {
     bootActive = true;
     // 自動再生が許可されていれば起動音も頭から鳴らす。制限されて
     // いれば suspended のまま何も鳴らず、最初の操作で有効化される。
@@ -165,8 +165,6 @@
     document.addEventListener('pointerdown', skipBoot, true);
     document.addEventListener('keydown', skipBoot, true);
     bootTimer = setTimeout(function () { finishBoot(false); }, 5350);
-  } else if (boot) {
-    boot.remove();
   }
 
   // カルーセル: 一点透視の3Dシーン。パネルは円弧上に

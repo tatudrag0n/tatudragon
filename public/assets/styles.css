@@ -336,7 +336,7 @@ main{display:block}
    真っ暗→電源LED点灯→画面が一瞬光る→POST→OSローディング→
    フェードしてメニューシーンが現れる。CSSのみで完結し、
    JS無効でも約5.2秒で消えてページが見える。
-   スキップは main.js、reduced-motion省略は boot.js 側。 */
+   スキップは main.js。省略条件なしで毎回再生する。 */
 .boot{position:absolute;inset:0;z-index:10;overflow:hidden;cursor:pointer;
   background:#000;color:#d7dae0;
   font-family:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;
@@ -347,7 +347,6 @@ main{display:block}
   animation:boot-glow .5s ease .45s forwards}
 @keyframes boot-out{to{opacity:0;visibility:hidden}}
 @keyframes boot-glow{to{opacity:1}}
-html.boot-off .boot{display:none}
 .boot.boot-skip{animation:none;opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .25s ease,visibility 0s .25s}
 .boot-flash{position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none;
@@ -401,6 +400,3 @@ html.boot-off .boot{display:none}
   animation:boot-hint-in .4s ease 1s forwards,boot-hint-out .3s ease 4.3s forwards}
 @keyframes boot-hint-in{to{opacity:.75}}
 @keyframes boot-hint-out{to{opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  .boot{display:none}
-}

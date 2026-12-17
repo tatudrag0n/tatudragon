@@ -15,7 +15,7 @@ Custom Domain（tatudragon.mct-official.com）は Cloudflare ダッシュボー�
 
 - 開くとPCの起動ムービー（電源ON→POST画面→OSローディング、約5秒）が流れ、
   終わるとメニューシーンが現れます。クリック / キー / タップでスキップでき、
-  毎回再生します（`prefers-reduced-motion` のときだけ省略）
+  省略条件なしで毎回再生します（`prefers-reduced-motion` でも再生）
 - メニュー項目は6つ: YouTube（歌ってみた）/ Instagram / X / Github /
   Mifron / Crewmate。中央が選択中、左右は前後の項目が傾いて見えます
 - パネル表示はアイコン＋項目名のみ（Mifron / Crewmate は実ロゴ画像、
@@ -38,7 +38,6 @@ public/
   assets/
     styles.css      シーン全体の描画（一点透視・質感・起動ムービーのアニメーション）
     main.js         カルーセルとリモコン操作
-    boot.js         起動ムービーの再生可否（reduced-motion省略）の判定
     mifron-logo.webp    Mifron実ロゴ
     crewmate-logo.webp  Crewmate実ロゴ（ワードマーク）
     favicon.webp
