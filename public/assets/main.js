@@ -203,9 +203,9 @@
     powerBtn.addEventListener('click', function () { setPower(!powerOn); });
   }
 
-  // カルーセル: 一点透視の3Dシーン。6枚のパネルが真円リングに
-  // rotateY(θ) translateZ(R) で並び（θ=60deg刻み、R=50u）、
-  // パネルは外向き（向き=θ）。後ろ側（±120deg・180deg）に回った
+  // カルーセル: 一点透視の3Dシーン。7枚のパネルが真円リングに
+  // rotateY(θ) translateZ(R) で並び（θ=約51.4deg刻み、R=50u）、
+  // パネルは外向き（向き=θ）。後ろ側（±約103deg・±約154deg）に回った
   // パネルは背面レイヤーが見える（表裏2レイヤー＋
   // backface-visibility）。重なりは preserve-3d の奥行きで決まり、
   // 手前のパネルが奥の背面を隠す。上下辺は中央の消失点へ収束する。
@@ -216,7 +216,7 @@
   var items = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   var numBtns = Array.prototype.slice.call(document.querySelectorAll('[data-select]'));
   var decide = document.getElementById('decide');
-  var STEP = 60, RADIUS = 50, TILT = 4;
+  var STEP = 360 / items.length, RADIUS = 50, TILT = 4;
   var selected = 0;
   var pos = 0, targetPos = 0, velocity = 0, animating = false, lastTime = 0;
   var standEl = document.querySelector('.stand');
@@ -251,7 +251,7 @@
   }
   // ホバー反応: 対象パネルだけ浮いて手前に傾く。量はフレームごとに
   // 滑らかに追従させる（中断しても速度が途切れない）。
-  var hoverIndex = -1, hoverAmt = [0, 0, 0, 0, 0, 0];
+  var hoverIndex = -1, hoverAmt = items.map(function () { return 0; });
   function wrapRel(d) {
     var n = items.length;
     d = ((d % n) + n) % n;
@@ -282,7 +282,7 @@
         ' rotateY(' + (-rel * STEP * 0.25 * hov).toFixed(3) + 'deg)' +
         ' rotateX(' + (-5 * hov + (1 - ef) * -14).toFixed(3) + 'deg)' +
         ' scale(' + (enterScale * (1 + hov * 0.05)).toFixed(4) + ')';
-      // 全6枚を常時描画する（後ろ側は背面が見える）。明るさと
+      // 全7枚を常時描画する（後ろ側は背面が見える）。明るさと
       // 入場の不透明度はレイヤー側のCSS変数へ渡す。.panel 自体に
       // opacity/filter を付けると preserve-3d が潰れて裏面が壊れる
       item.style.setProperty('--pop',
@@ -369,8 +369,8 @@
   if (start) {
     start.addEventListener('keydown', function (e) {
       if (!powerOn) return;
-      if (/^[1-6]$/.test(e.key)) { select(parseInt(e.key, 10) - 1); }
-      else if (/^[7-90]$/.test(e.key)) { soundError(); }
+      if (/^[1-7]$/.test(e.key)) { select(parseInt(e.key, 10) - 1); }
+      else if (/^[890]$/.test(e.key)) { soundError(); }
       else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(selected - 1); }
       else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('a,button'))) {
