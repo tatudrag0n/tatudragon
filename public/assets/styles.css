@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 /* ---------- start menu: 本人のスケッチの構図そのまま ----------
    縦長1画面。白地に黒い輪郭線、塗りは最小限。
    位置はスケッチの比率（画面中央上、左右に離れた形、楕円の台座、
-   下半分の大きなリモコンと下部の大きな楕円）。 */
+   下半分の大きな端末と下部の大きな楕円）。 */
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* リアル質感: 明るい部屋（壁＋床）、筐体・樹脂・金属の陰影。
    構造・対称・配置はスケッチどおりのまま、質感だけ写実寄りに。 */
@@ -50,10 +50,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   position:relative;margin:0;
   width:100vw;height:100svh;overflow:hidden;
   /* 全画面シーンのスケール単位: 横長では高さ、縦長では幅に合わせて
-     メニューとリモコンが画面いっぱいに広がる */
+     メニューとデンモクが画面いっぱいに広がる */
   --u:min(1.5vw,1.15svh);
   /* 一点透視: シーン全体で1つの消失点（中央パネルの中心高さ）。
-     メニューリングもリモコン面も同じ perspective を共有する。 */
+     メニューリングもデンモク面も同じ perspective を共有する。 */
   perspective:calc(var(--u)*150);perspective-origin:50% 32%;
   background:
     radial-gradient(120% 55% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%),
@@ -64,8 +64,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   content:"";position:absolute;left:6%;right:6%;top:62%;height:37%;pointer-events:none;
   background:radial-gradient(55% 42% at 50% 30%,rgba(70,58,36,.28),rgba(70,58,36,0) 70%);
 }
-.shape,.stand,.remote-shape{position:absolute;stroke-linejoin:round;stroke-linecap:round}
-.shape path,.stand path,.remote-shape path{vector-effect:non-scaling-stroke}
+.shape,.stand{position:absolute;stroke-linejoin:round;stroke-linecap:round}
+.shape path,.stand path{vector-effect:non-scaling-stroke}
 /* カルーセル: 一点透視の3Dシーン。
    パネルは円弧上に rotateY(θ) translateZ(R) で並び、リング全体が
    rotateX で上奥へ傾く（上の方が奥、下の方が手前の傾いた輪）。
@@ -170,8 +170,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .stand path{display:none}
 /* モニターの下ベゼル: 背景の壁/床の色の切り替わり（58%付近）を
    モニターの縁にする。ベゼルより上が画面内（メニューと影）、
-   下が画面外（机）で、リモコンはベゼルの手前に置かれている。
-   中央はリモコンに隠れるため、TEXROOTロゴは左、電源LEDは右。 */
+   下が画面外（机）で、デンモクはベゼルの手前に置かれている。
+   中央はデンモクに隠れるため、TEXROOTロゴは左、電源LEDは右。 */
 .bezel{position:absolute;left:0;right:0;top:63%;height:calc(var(--u)*4.2);z-index:1;
   display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*3.5);
   background:linear-gradient(180deg,#3d3d44,#1c1c20 16%,#121215 68%,#26262c);
@@ -191,7 +191,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   box-shadow:0 0 calc(var(--u)*1.2) rgba(76,239,255,.85);
   transition:background .3s ease,box-shadow .3s ease}
 /* 電源OFF: 画面内は真っ暗で、ガラスの斜め反射だけが残る。
-   ベゼルとLED（待機色の橙）は見えたまま。リモコンは手前なので覆わない */
+   ベゼルとLED（待機色の橙）は見えたまま。デンモクは手前なので覆わない */
 .screen-off{position:absolute;z-index:3;pointer-events:none;opacity:0;
   left:calc(var(--u)*.8);right:calc(var(--u)*.8);top:calc(var(--u)*.8);
   height:calc(63% - var(--u)*.8);
@@ -212,173 +212,125 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .start.power-off .bezel-led{
   background:radial-gradient(circle at 35% 35%,#ffe2b8,#f08a24 55%,#8a4a08);
   box-shadow:0 0 calc(var(--u)*1.1) rgba(240,138,36,.8)}
-/* リモコン面: 実物（本人が送ったELECOMリモコン写真）の造形。
-   筐体は縦長で細い（幅:高さ約1:3.5）。床に寝かせた面として
-   rotateX(46deg) で強く手前に倒すので、ボタンは縦に潰れて見え、
-   下（手前）ほど大きく・広く見える。下部は画面下端でクロップされる。
-   リングと同じ消失点で整合する。左右対称・中央配置。 */
-.remote-plane{position:absolute;inset:0;z-index:4;transform:rotateX(46deg);transform-origin:50% 58%;
-  --rw:min(88vw,calc(var(--u)*32))}
-/* リモコン本体: 黒樹脂の筐体。オフセットしたシルエットで側面の厚みを出し、
-   接地の濃い影＋柔らかい落ち影を重ねる */
-.remote-shape{left:calc(50% - var(--rw)/2);top:51.4%;width:var(--rw);height:calc(var(--rw)*3.5);z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.85);stroke-width:1.5;
-  filter:drop-shadow(0 calc(var(--u)*.85) 0 #0a0a0c)
-    drop-shadow(calc(var(--u)*.7) calc(var(--u)*1.5) calc(var(--u)*1.1) rgba(24,20,12,.55))
-    drop-shadow(calc(var(--u)*2.4) calc(var(--u)*3.6) calc(var(--u)*3.4) rgba(30,26,18,.40))}
-/* 筐体表面の質感: シボ（粒状感）＋上面の照り＋縁の陰影。
-   本体と同じ形に重ね、ボタンより下に置く */
-.remote-skin{position:absolute;left:calc(50% - var(--rw)/2);top:51.4%;
-  width:var(--rw);height:calc(var(--rw)*3.5);z-index:1;pointer-events:none;
-  border-radius:calc(var(--rw)*.1);
+/* デンモク: カラオケの選曲用タッチパネル端末。横長タブレット筐体が
+   充電スタンドに載り、少し手前に倒して置かれている（rotateXで上奥）。
+   画面はオリジナルの選曲画面（実在機種のロゴ・画面は不使用）。
+   一覧タップで選択、「予約」で決定。左右対称・中央配置。 */
+.denmoku-plane{position:absolute;inset:0;z-index:4;transform:rotateX(15deg);transform-origin:50% 96%}
+.denmoku{position:absolute;left:50%;bottom:calc(var(--u)*.6);transform:translateX(-50%);
+  width:min(94vw,calc(var(--u)*68))}
+.dm-body{position:relative;aspect-ratio:16/9.4;padding:calc(var(--u)*1.7);
+  border-radius:calc(var(--u)*2.6);
   background-image:var(--grain),
-    linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 7%,rgba(255,255,255,0) 20%),
-    linear-gradient(100deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.06) 47%,rgba(255,255,255,0) 62%),
-    linear-gradient(180deg,rgba(0,0,0,0) 78%,rgba(0,0,0,.30) 100%);
-  background-blend-mode:soft-light,normal,normal,normal;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.28),
-    inset calc(var(--u)*.7) 0 calc(var(--u)*1.4) rgba(255,255,255,.07),
-    inset calc(var(--u)*-.9) 0 calc(var(--u)*1.8) rgba(0,0,0,.45),
-    inset 0 calc(var(--u)*-1.6) calc(var(--u)*2.6) rgba(0,0,0,.55),
-    inset 0 0 calc(var(--u)*2.4) rgba(0,0,0,.35)}
-.remote-btns{position:absolute;inset:0;z-index:2}
-/* ボタン共通: 成形樹脂の立体。上面はわずかに凹んだ面＋シボ、
-   縁のベベル（上辺ハイライト・左右の陰影）、側面の壁、接地影。
-   文字は印刷らしく、影と照りでわずかに浮かせる */
-.rbtn{
-  position:absolute;transform:translate(-50%,-50%);
-  display:grid;place-items:center;width:calc(var(--u)*10);height:calc(var(--u)*10);padding:0;cursor:pointer;
-  font-family:inherit;font-weight:800;font-size:calc(var(--u)*3.4);line-height:1;color:#e8e8ea;
-  background-image:var(--grain),
-    radial-gradient(130% 105% at 50% 12%,#5c5c63 0%,#3a3a40 42%,#26262b 76%,#1b1b1f 100%);
+    linear-gradient(180deg,#4c4c54 0%,#2b2b31 10%,#1d1d22 55%,#121216 100%);
   background-blend-mode:soft-light,normal;
-  border:1px solid rgba(0,0,0,.9);border-radius:calc(var(--u)*1.1);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.45),
-    inset calc(var(--u)*.45) 0 calc(var(--u)*.8) rgba(255,255,255,.08),
-    inset calc(var(--u)*-.45) 0 calc(var(--u)*.8) rgba(0,0,0,.35),
-    inset 0 calc(var(--u)*-.7) calc(var(--u)*1.2) rgba(0,0,0,.60),
-    0 calc(var(--u)*.7) 0 #0a0a0c,
-    0 calc(var(--u)*1.15) calc(var(--u)*.7) rgba(0,0,0,.55),
-    0 calc(var(--u)*1.7) calc(var(--u)*2.2) rgba(0,0,0,.40);
-  text-shadow:0 -1px 1px rgba(0,0,0,.85),0 1px 1px rgba(255,255,255,.16);
-  transition:transform 380ms var(--spring),box-shadow var(--dur-fast) ease,color var(--dur-fast) ease;
-}
-.rbtn:hover,.rbtn:focus-visible{color:var(--accent)}
-.rbtn:active{transform:translate(-50%,-43%) scale(.97);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.22),
-    inset 0 calc(var(--u)*.5) calc(var(--u)*1.1) rgba(0,0,0,.65),
-    inset 0 calc(var(--u)*-.3) calc(var(--u)*.7) rgba(0,0,0,.55),
-    0 calc(var(--u)*.18) 0 #0a0a0c,
-    0 calc(var(--u)*.55) calc(var(--u)*1) rgba(0,0,0,.5)}
-/* 電源ボタン: 写真の赤い丸ボタン。光沢のあるドーム形。
-   電源OFF中は脈打って光り、押す場所を誘導する */
-.power{left:50%;top:52.8%;width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;
-  font-size:calc(var(--u)*1.9);color:#fff;
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset calc(var(--u)*.8) 0 calc(var(--u)*1.6) rgba(255,255,255,.06),
+    inset calc(var(--u)*-.8) 0 calc(var(--u)*1.6) rgba(0,0,0,.5),
+    inset 0 calc(var(--u)*-1.4) calc(var(--u)*2.2) rgba(0,0,0,.6),
+    0 calc(var(--u)*1) 0 #08080a,
+    0 calc(var(--u)*2.2) calc(var(--u)*3) rgba(24,20,12,.55),
+    0 calc(var(--u)*4.5) calc(var(--u)*6) rgba(30,26,18,.40)}
+.dm-screen{position:relative;height:100%;overflow:hidden;border-radius:calc(var(--u)*1.4);
+  display:flex;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 0%,#23272e 0%,#101216 55%,#08090c 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.9),inset 0 calc(var(--u)*.6) calc(var(--u)*1.4) rgba(0,0,0,.7);
+  transition:filter .3s ease}
+.start.power-off .dm-screen{filter:brightness(.32) saturate(.35)}
+.dm-head{display:flex;align-items:baseline;gap:calc(var(--u)*2);
+  padding:calc(var(--u)*1) calc(var(--u)*2.2) calc(var(--u)*.8);
+  border-bottom:calc(var(--u)*.35) solid var(--accent);
+  background:linear-gradient(90deg,rgba(76,239,255,.16),rgba(76,239,255,0) 65%)}
+.dm-head-title{font-weight:800;font-size:calc(var(--u)*3);letter-spacing:.28em;color:#fff;line-height:1}
+.dm-head-artist{font-weight:700;font-size:calc(var(--u)*1.9);letter-spacing:.12em;color:var(--accent);line-height:1}
+.dm-list{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;
+  gap:calc(var(--u)*.9);padding:calc(var(--u)*1.1) calc(var(--u)*1.8) calc(var(--u)*.9)}
+.dm-song{display:flex;align-items:center;gap:calc(var(--u)*1.6);text-align:left;cursor:pointer;
+  padding:calc(var(--u)*.55) calc(var(--u)*1.6);border-radius:calc(var(--u)*1.2);
+  font-family:inherit;color:#e8e8ea;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.45);
+  transition:transform 300ms var(--spring),background var(--dur-fast) ease,border-color var(--dur-fast) ease}
+.dm-song:hover,.dm-song:focus-visible{border-color:rgba(76,239,255,.7);transform:translateY(calc(var(--u)*-.35))}
+.dm-song:active{transform:scale(.98)}
+.dm-song.is-current{background:linear-gradient(90deg,rgba(76,239,255,.30),rgba(76,239,255,.10));
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px rgba(76,239,255,.55),0 0 calc(var(--u)*1.8) rgba(76,239,255,.35)}
+.dm-thumb{flex:none;width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*.9);
+  display:grid;place-items:center;overflow:hidden;background:#101012;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.dm-thumb svg{width:78%;height:78%;display:block}
+.dm-thumb img{width:86%;height:86%;object-fit:contain;display:block}
+.dm-thumb img.dm-crew{width:94%;height:auto;padding:calc(var(--u)*.7) calc(var(--u)*.5);
+  background:linear-gradient(180deg,#ffffff,#e8e8ea);border-radius:calc(var(--u)*.6)}
+.dm-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*.3)}
+.dm-title{font-weight:800;font-size:calc(var(--u)*2.3);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-song.is-current .dm-title{color:var(--accent)}
+.dm-artist{font-size:calc(var(--u)*1.55);line-height:1;color:#9aa0a8;letter-spacing:.06em}
+.dm-no{flex:none;font-weight:800;font-size:calc(var(--u)*1.8);color:#6d727b}
+.dm-song.is-current .dm-no{color:var(--accent)}
+.dm-foot{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);
+  padding:0 calc(var(--u)*1.8) calc(var(--u)*1.3)}
+.dm-step{width:calc(var(--u)*6.4);height:calc(var(--u)*4.6);border-radius:calc(var(--u)*1.1);cursor:pointer;
+  font-family:inherit;font-weight:800;font-size:calc(var(--u)*2.4);color:#d4d4d9;
+  background:linear-gradient(180deg,#3d3d44,#222227);
+  border:1px solid rgba(0,0,0,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 calc(var(--u)*.55) 0 #0a0a0c,0 calc(var(--u)*1) calc(var(--u)*1.4) rgba(0,0,0,.5);
+  transition:transform 300ms var(--spring),color var(--dur-fast) ease}
+.dm-step:hover,.dm-step:focus-visible{color:var(--accent)}
+.dm-step:active{transform:translateY(calc(var(--u)*.4));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 calc(var(--u)*.15) 0 #0a0a0c}
+.dm-reserve{flex:0 1 calc(var(--u)*30);height:calc(var(--u)*4.9);border-radius:calc(var(--u)*1.3);cursor:pointer;
+  font-family:inherit;font-weight:800;font-size:calc(var(--u)*2.7);letter-spacing:.42em;text-indent:.42em;color:#fff;
+  background-image:var(--grain),
+    linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 42%),
+    radial-gradient(120% 130% at 50% 0%,#ff7a5c,#e02b1d 58%,#9c1408 100%);
+  background-blend-mode:soft-light,normal,normal;
+  border:1px solid rgba(0,0,0,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 calc(var(--u)*-.7) calc(var(--u)*1.2) rgba(70,4,0,.55),
+    0 calc(var(--u)*.65) 0 #4d0803,0 calc(var(--u)*1.2) calc(var(--u)*1.8) rgba(0,0,0,.55);
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  transition:transform 300ms var(--spring)}
+.dm-reserve:hover,.dm-reserve:focus-visible{transform:translateY(calc(var(--u)*-.3))}
+.dm-reserve:active{transform:translateY(calc(var(--u)*.45)) scale(.99);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 calc(var(--u)*.18) 0 #4d0803,0 calc(var(--u)*.6) calc(var(--u)*1) rgba(0,0,0,.5)}
+.dm-glass{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.03) 28%,rgba(255,255,255,0) 46%)}
+/* 電源ボタン: 筐体右上の赤い丸ボタン。電源OFF中は脈打って光り誘導する */
+.dm-power{position:absolute;right:calc(var(--u)*.45);top:calc(var(--u)*.45);z-index:2;
+  width:calc(var(--u)*3.1);height:calc(var(--u)*3.1);border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;padding:0;
+  font-family:inherit;font-weight:800;font-size:calc(var(--u)*1.9);line-height:1;color:#fff;
   background-image:var(--grain),
     radial-gradient(55% 42% at 36% 24%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
     radial-gradient(95% 95% at 50% 30%,#ff8a7a,#e02b1d 55%,#8f1007 100%);
   background-blend-mode:soft-light,normal,normal;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.55),
-    inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),
-    0 calc(var(--u)*.6) 0 #4d0803,
-    0 calc(var(--u)*1.1) calc(var(--u)*1.7) rgba(0,0,0,.55)}
-.power:hover,.power:focus-visible{color:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.5),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),0 calc(var(--u)*.6) 0 #4d0803,0 calc(var(--u)*1.1) calc(var(--u)*1.7) rgba(0,0,0,.55)}
-.start.power-off .power{animation:power-pulse 1.8s ease-in-out infinite}
-@keyframes power-pulse{
-  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),0 calc(var(--u)*.6) 0 #4d0803,0 0 calc(var(--u)*.8) rgba(255,90,70,.35)}
-  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),0 calc(var(--u)*.6) 0 #4d0803,0 0 calc(var(--u)*2.6) rgba(255,90,70,.95)}}
-/* テンキー: 123/456/789/0 の3列グリッド（写真の角丸長方形ボタン）。
-   高さは行間隔（2.8svh）より小さくして縦に重ならない。1〜6だけ項目に対応 */
-.num{width:calc(var(--rw)*.28);height:2.3svh;font-size:min(calc(var(--u)*2.4),1.75svh);line-height:.95}
-.n1{left:calc(50% - var(--rw)*.305);top:55.8%}.n2{left:50%;top:55.8%}.n3{left:calc(50% + var(--rw)*.305);top:55.8%}
-.n4{left:calc(50% - var(--rw)*.305);top:58.6%}.n5{left:50%;top:58.6%}.n6{left:calc(50% + var(--rw)*.305);top:58.6%}
-.n7{left:calc(50% - var(--rw)*.305);top:61.4%}.n8{left:50%;top:61.4%}.n9{left:calc(50% + var(--rw)*.305);top:61.4%}
-.n0{left:50%;top:64.2%}
-.num.is-current{color:var(--accent);box-shadow:inset 0 0 0 calc(var(--u)*.4) rgba(76,239,255,.65),inset 0 1px 0 rgba(255,255,255,.4),inset 0 calc(var(--u)*-.6) calc(var(--u)*1.1) rgba(0,0,0,.55),0 calc(var(--u)*.7) 0 #0c0c0e,0 calc(var(--u)*1.3) calc(var(--u)*1.8) rgba(0,0,0,.5)}
-/* 音量/チャンネル風ロッカー: 写真の緑（左）・青（右）の大きなボタン。
-   左右対称に置き、矢印の役割（前/次の項目）を持たせる */
-.rocker{top:67.5%;width:calc(var(--rw)*.13);height:5svh;border-radius:calc(var(--u)*1.2);
-  display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(var(--u)*.7) 0;
-  font-size:calc(var(--u)*2.1);color:#fff}
-.rocker span{display:block;line-height:1}
-.rocker-l{left:calc(50% - var(--rw)*.32);
-  background-image:var(--grain),
-    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 34%),
-    radial-gradient(130% 60% at 50% 8%,#8fd177,#4d9a3d 55%,#2c6122 100%);
-  background-blend-mode:soft-light,normal,normal}
-.rocker-r{left:calc(50% + var(--rw)*.32);
-  background-image:var(--grain),
-    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 34%),
-    radial-gradient(130% 60% at 50% 8%,#63c2e4,#1f8ab5 55%,#0f5574 100%);
-  background-blend-mode:soft-light,normal,normal}
-.rocker:hover,.rocker:focus-visible{color:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.5),0 calc(var(--u)*.7) 0 #0c0c0e,0 calc(var(--u)*1.3) calc(var(--u)*1.8) rgba(0,0,0,.5)}
-/* 十字キー: 写真の円形パッド＋中央決定ボタン。筐体幅の約75%まで拡大 */
-.dpad{position:absolute;left:50%;top:81.5%;width:calc(var(--rw)*.75);height:calc(var(--rw)*.75);
-  transform:translate(-50%,-50%);border-radius:50%;
-  background-image:var(--grain),
-    radial-gradient(closest-side at 50% 50%,
-      #17171a 0%,#1e1e22 34%,#34343b 52%,#3d3d44 66%,#26262b 84%,#141416 100%),
-    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 30%);
-  background-blend-mode:soft-light,normal,normal;
-  box-shadow:
-    inset 0 calc(var(--u)*.9) calc(var(--u)*1.7) rgba(0,0,0,.75),
-    inset 0 calc(var(--u)*-.6) calc(var(--u)*1) rgba(255,255,255,.18),
-    inset 0 0 0 1px rgba(0,0,0,.8),
-    0 1px 0 rgba(255,255,255,.16),
-    0 calc(var(--u)*.8) calc(var(--u)*1.6) rgba(0,0,0,.45)}
-.arrow{width:calc(var(--rw)*.17);height:calc(var(--rw)*.17);border-radius:50%;font-size:calc(var(--rw)*.09);
-  background:transparent;border-color:transparent;box-shadow:none;color:#d4d4d9;
-  text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 1px rgba(255,255,255,.22)}
-.arrow:hover,.arrow:focus-visible{color:var(--accent)}
-.arrow:active{transform:translate(-50%,-50%) scale(.9);box-shadow:none}
-.arrow.up{left:50%;top:calc(81.5% - var(--rw)*.255)}
-.arrow.down{left:50%;top:calc(81.5% + var(--rw)*.255)}
-.arrow.prev{left:calc(50% - var(--rw)*.255);top:81.5%}
-.arrow.next{left:calc(50% + var(--rw)*.255);top:81.5%}
-.decide{
-  left:50%;top:81.5%;width:calc(var(--rw)*.30);height:calc(var(--rw)*.30);border-radius:50%;
-  background-image:var(--grain),
-    radial-gradient(48% 36% at 36% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
-    radial-gradient(95% 95% at 50% 28%,#74747c,#3d3d44 55%,#1e1e22 100%);
-  background-blend-mode:soft-light,normal,normal;
-  box-shadow:
-    inset 0 0 0 calc(var(--u)*.5) rgba(255,255,255,.14),
-    inset 0 1px 0 rgba(255,255,255,.5),
-    inset calc(var(--u)*.6) 0 calc(var(--u)*1.1) rgba(255,255,255,.08),
-    inset calc(var(--u)*-.6) 0 calc(var(--u)*1.1) rgba(0,0,0,.4),
-    inset 0 calc(var(--u)*-.9) calc(var(--u)*1.6) rgba(0,0,0,.6),
-    0 calc(var(--u)*.9) 0 #0a0a0c,
-    0 calc(var(--u)*1.5) calc(var(--u)*1.2) rgba(0,0,0,.55),
-    0 calc(var(--u)*2.1) calc(var(--u)*2.8) rgba(0,0,0,.4);
-}
-.decide:hover,.decide:focus-visible{box-shadow:
-    inset 0 0 0 calc(var(--u)*.5) rgba(76,239,255,.6),
-    inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 calc(var(--u)*-.9) calc(var(--u)*1.6) rgba(0,0,0,.55),
-    0 calc(var(--u)*.9) 0 #0c0c0e,0 calc(var(--u)*1.7) calc(var(--u)*2.4) rgba(0,0,0,.55)}
-.decide:active{transform:translate(-50%,-46%) scale(.96);box-shadow:
-    inset 0 0 0 calc(var(--u)*.5) rgba(76,239,255,.6),
-    inset 0 calc(var(--u)*-.4) calc(var(--u)*1.1) rgba(0,0,0,.6),
-    0 calc(var(--u)*.3) 0 #0c0c0e,0 calc(var(--u)*.8) calc(var(--u)*1.4) rgba(0,0,0,.5)}
-/* 下部の小さなボタン群（装飾・文字なし。十字キーの下まで見える範囲に収め、
-   筐体の最下端だけが画面下端で切れる） */
-.small-btns{position:absolute;left:50%;top:96%;transform:translateX(-50%);
-  display:grid;grid-template-columns:repeat(4,calc(var(--rw)*.19));gap:calc(var(--u)*.35) calc(var(--rw)*.045)}
-.small-btns span{display:block;height:1.7svh;border-radius:calc(var(--u)*.8);
-  background-image:var(--grain),
-    radial-gradient(130% 110% at 50% 10%,#55555c,#2e2e33 55%,#1a1a1e 100%);
-  background-blend-mode:soft-light,normal;
   border:1px solid rgba(0,0,0,.9);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),
-    inset 0 calc(var(--u)*-.45) calc(var(--u)*.8) rgba(0,0,0,.55),
-    0 calc(var(--u)*.5) 0 #0a0a0c,0 calc(var(--u)*.9) calc(var(--u)*1.2) rgba(0,0,0,.45)}
-.small-btns span:nth-child(5){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#6d8fdd,#3455a8 55%,#1f3568 100%)}
-.small-btns span:nth-child(6){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#e07d6c,#a83a2a 55%,#662116 100%)}
-.small-btns span:nth-child(7){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#7cc47c,#3d8a3d 55%,#215421 100%)}
-.small-btns span:nth-child(8){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#ecc65f,#b58a1f 55%,#6f5210 100%)}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 calc(var(--u)*-.5) calc(var(--u)*.8) rgba(70,4,0,.65),
+    0 calc(var(--u)*.55) 0 #4d0803,0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.55);
+  transition:transform 300ms var(--spring)}
+.dm-power:hover,.dm-power:focus-visible{box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.5),0 calc(var(--u)*.55) 0 #4d0803,0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.55)}
+.dm-power:active{transform:translateY(calc(var(--u)*.4)) scale(.95)}
+.start.power-off .dm-power{animation:power-pulse 1.8s ease-in-out infinite}
+@keyframes power-pulse{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 calc(var(--u)*-.5) calc(var(--u)*.8) rgba(70,4,0,.65),0 calc(var(--u)*.55) 0 #4d0803,0 0 calc(var(--u)*.8) rgba(255,90,70,.35)}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 calc(var(--u)*-.5) calc(var(--u)*.8) rgba(70,4,0,.65),0 calc(var(--u)*.55) 0 #4d0803,0 0 calc(var(--u)*2.8) rgba(255,90,70,.95)}}
+/* 充電スタンド: 筐体下の台座と充電LED */
+.dm-stand{position:relative;margin:calc(var(--u)*.4) auto 0;width:56%;height:calc(var(--u)*3.4);
+  border-radius:calc(var(--u)*.8) calc(var(--u)*.8) calc(var(--u)*1.6) calc(var(--u)*1.6);
+  background-image:var(--grain),linear-gradient(180deg,#3a3a41,#1a1a1f 70%,#0e0e11);
+  background-blend-mode:soft-light,normal;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 calc(var(--u)*-1) calc(var(--u)*1.6) rgba(0,0,0,.6),
+    0 calc(var(--u)*1.4) calc(var(--u)*2.4) rgba(24,20,12,.5)}
+.dm-stand-led{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  width:calc(var(--u)*.9);height:calc(var(--u)*.9);border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#ffe2b8,#f08a24 55%,#8a4a08);
+  box-shadow:0 0 calc(var(--u)*1.1) rgba(240,138,36,.8);
+  transition:background .3s ease,box-shadow .3s ease}
+.start:not(.power-off) .dm-stand-led{
+  background:radial-gradient(circle at 35% 35%,#d8fbff,var(--accent) 55%,#0a7d8f);
+  box-shadow:0 0 calc(var(--u)*1.1) rgba(76,239,255,.85)}
 
 /* ---------- works ---------- */
 main{display:block}
