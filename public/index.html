@@ -17,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217af">
-<script src="assets/main.js?v=20261217af" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217ag">
+<script src="assets/main.js?v=20261217ag" defer></script>
 </head>
 <body>
 
@@ -28,7 +28,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="panelGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".45" stop-color="#cfd2d6"/><stop offset=".78" stop-color="#9aa0a6"/><stop offset="1" stop-color="#c7cbcf"/></linearGradient>
 <linearGradient id="standGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset=".4" stop-color="#aeb6bd"/><stop offset=".75" stop-color="#6f777f"/><stop offset="1" stop-color="#454c53"/></linearGradient>
-<linearGradient id="remoteGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101013"/><stop offset=".08" stop-color="#3a3a40"/><stop offset=".22" stop-color="#2b2b30"/><stop offset=".5" stop-color="#232328"/><stop offset=".78" stop-color="#2b2b30"/><stop offset=".92" stop-color="#3a3a40"/><stop offset="1" stop-color="#101013"/></linearGradient>
+<linearGradient id="remoteGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#060607"/><stop offset=".045" stop-color="#26262b"/><stop offset=".1" stop-color="#45454c"/><stop offset=".18" stop-color="#333339"/><stop offset=".38" stop-color="#2a2a2f"/><stop offset=".5" stop-color="#2e2e34"/><stop offset=".62" stop-color="#2a2a2f"/><stop offset=".82" stop-color="#333339"/><stop offset=".9" stop-color="#45454c"/><stop offset=".955" stop-color="#26262b"/><stop offset="1" stop-color="#060607"/></linearGradient>
 <linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".85" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient>
 </defs></svg>
 
@@ -52,11 +52,11 @@
       <span class="panel-name">Github</span>
     </a>
     <a class="panel" role="option" aria-selected="false" href="https://mifron.mct-official.com/" target="_blank" rel="noopener">
-      <span class="panel-media"><img class="panel-icon panel-logo" src="assets/mifron-logo.webp?v=20261217af" alt="" aria-hidden="true"></span>
+      <span class="panel-media"><img class="panel-icon panel-logo" src="assets/mifron-logo.webp?v=20261217ag" alt="" aria-hidden="true"></span>
       <span class="panel-name">Mifron</span>
     </a>
     <a class="panel" role="option" aria-selected="false" href="https://crewmate.mct-official.com/" target="_blank" rel="noopener">
-      <span class="panel-media"><img class="panel-icon panel-logo crewmate-logo" src="assets/crewmate-logo.webp?v=20261217af" alt="" aria-hidden="true"></span>
+      <span class="panel-media"><img class="panel-icon panel-logo crewmate-logo" src="assets/crewmate-logo.webp?v=20261217ag" alt="" aria-hidden="true"></span>
       <span class="panel-name">Crewmate</span>
     </a>
    </div>
@@ -65,10 +65,13 @@
   <!-- モニターの下ベゼル: 背景の壁/床の境目。上が画面内、下が画面外。
        中央は手前のリモコンに隠れるため、ロゴは左・LEDは右に置く -->
   <div class="bezel"><span class="bezel-logo">TEX<span>ROOT</span></span><span class="bezel-led" aria-hidden="true"></span></div>
+  <!-- 電源OFF時の消えた画面（ガラスの反射だけ残る）。リモコンは手前なので覆わない -->
+  <div class="screen-off" aria-hidden="true"><p class="power-hint">電源を押せ</p></div>
   <div class="remote-plane">
   <svg class="remote-shape" viewBox="0 0 440 1540" preserveAspectRatio="none" aria-hidden="true"><path d="M52 8 L388 8 Q432 8 432 52 L432 1488 Q432 1532 388 1532 L52 1532 Q8 1532 8 1488 L8 52 Q8 8 52 8 Z"/></svg>
+  <div class="remote-skin" aria-hidden="true"></div>
   <div class="remote-btns">
-    <button type="button" class="rbtn power" id="power" aria-label="電源">⏻</button>
+    <button type="button" class="rbtn power" id="power" aria-label="電源" aria-pressed="false">⏻</button>
     <button type="button" class="rbtn num n1" data-select="0" aria-label="1番目の項目を選択">1</button>
     <button type="button" class="rbtn num n2" data-select="1" aria-label="2番目の項目を選択">2</button>
     <button type="button" class="rbtn num n3" data-select="2" aria-label="3番目の項目を選択">3</button>

@@ -20,6 +20,9 @@
   --spring:cubic-bezier(.34,1.4,.64,1);
   --dur-fast:160ms;
   --dur:300ms;
+  /* 樹脂の微細な凹凸（シボ）: SVGノイズを生成して質感に使う。
+     画像素材は使わない。soft-lightで重ねて粒状感だけ足す */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
@@ -117,7 +120,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 /* パネルの落ち影: 横長楕円は台座ではなく、メニューの影。
    ぼかした暗い楕円として床に落とす（金属表現・斜線はなし）。 */
 .stand{left:calc(50% - min(44vw,var(--u)*36));top:49%;width:min(88vw,calc(var(--u)*72));height:9.5%;z-index:1;fill:rgba(28,23,14,.62);stroke:none;
-  filter:blur(calc(var(--u)*.9))}
+  filter:blur(calc(var(--u)*.9));transform-origin:50% 50%;will-change:transform,opacity}
 .stand path{display:none}
 /* モニターの下ベゼル: 背景の壁/床の色の切り替わり（58%付近）を
    モニターの縁にする。ベゼルより上が画面内（メニューと影）、
@@ -140,41 +143,108 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .bezel-logo span{color:#f08a24} /* TEXROOTのアクセント色 #c25e00 を黒地で読める濃さに */
 .bezel-led{width:calc(var(--u)*1);height:calc(var(--u)*1);border-radius:50%;flex:none;
   background:radial-gradient(circle at 35% 35%,#d8fbff,var(--accent) 55%,#0a7d8f);
-  box-shadow:0 0 calc(var(--u)*1.2) rgba(76,239,255,.85)}
+  box-shadow:0 0 calc(var(--u)*1.2) rgba(76,239,255,.85);
+  transition:background .3s ease,box-shadow .3s ease}
+/* 電源OFF: 画面内は真っ暗で、ガラスの斜め反射だけが残る。
+   ベゼルとLED（待機色の橙）は見えたまま。リモコンは手前なので覆わない */
+.screen-off{position:absolute;z-index:3;pointer-events:none;opacity:0;
+  left:calc(var(--u)*1.4);right:calc(var(--u)*1.4);top:calc(var(--u)*1.4);
+  height:calc(55.6% - var(--u)*1.4);
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 30%,rgba(255,255,255,0) 48%),
+    radial-gradient(95% 80% at 50% 40%,#101114 0%,#060607 58%,#000 100%);
+  transition:opacity .3s ease}
+.power-hint{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;
+  font-weight:800;font-size:calc(var(--u)*3);letter-spacing:.3em;text-indent:.3em;
+  color:rgba(232,232,234,.75);text-shadow:0 0 calc(var(--u)*2) rgba(76,239,255,.35);
+  animation:power-hint-pulse 2.2s ease-in-out infinite}
+@keyframes power-hint-pulse{0%,100%{opacity:.45}50%{opacity:.95}}
+.start.power-off .screen-off{opacity:1;pointer-events:auto}
+.start.power-off .carousel,.start.power-off .stand{opacity:0;visibility:hidden;
+  transition:opacity .22s ease,visibility 0s .22s}
+.carousel,.stand{transition:opacity .3s ease}
+.start.power-off .bezel-logo{opacity:.45}
+.start.power-off .bezel-led{
+  background:radial-gradient(circle at 35% 35%,#ffe2b8,#f08a24 55%,#8a4a08);
+  box-shadow:0 0 calc(var(--u)*1.1) rgba(240,138,36,.8)}
 /* リモコン面: 実物（本人が送ったELECOMリモコン写真）の造形。
    筐体は縦長で細い（幅:高さ約1:3.5）。床に寝かせた面として
    rotateX(46deg) で強く手前に倒すので、ボタンは縦に潰れて見え、
    下（手前）ほど大きく・広く見える。下部は画面下端でクロップされる。
    リングと同じ消失点で整合する。左右対称・中央配置。 */
-.remote-plane{position:absolute;inset:0;z-index:2;transform:rotateX(46deg);transform-origin:50% 58%;
+.remote-plane{position:absolute;inset:0;z-index:4;transform:rotateX(46deg);transform-origin:50% 58%;
   --rw:min(88vw,calc(var(--u)*32))}
-/* リモコン本体: 黒樹脂の筐体。床へ落ちる影付き */
-.remote-shape{left:calc(50% - var(--rw)/2);top:51.4%;width:var(--rw);height:calc(var(--rw)*3.5);z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.7);stroke-width:1.5;
-  filter:drop-shadow(calc(var(--u)*1.6) calc(var(--u)*2.2) calc(var(--u)*2.6) rgba(30,26,18,.45))}
+/* リモコン本体: 黒樹脂の筐体。オフセットしたシルエットで側面の厚みを出し、
+   接地の濃い影＋柔らかい落ち影を重ねる */
+.remote-shape{left:calc(50% - var(--rw)/2);top:51.4%;width:var(--rw);height:calc(var(--rw)*3.5);z-index:1;fill:url(#remoteGrad);stroke:rgba(0,0,0,.85);stroke-width:1.5;
+  filter:drop-shadow(0 calc(var(--u)*.85) 0 #0a0a0c)
+    drop-shadow(calc(var(--u)*.7) calc(var(--u)*1.5) calc(var(--u)*1.1) rgba(24,20,12,.55))
+    drop-shadow(calc(var(--u)*2.4) calc(var(--u)*3.6) calc(var(--u)*3.4) rgba(30,26,18,.40))}
+/* 筐体表面の質感: シボ（粒状感）＋上面の照り＋縁の陰影。
+   本体と同じ形に重ね、ボタンより下に置く */
+.remote-skin{position:absolute;left:calc(50% - var(--rw)/2);top:51.4%;
+  width:var(--rw);height:calc(var(--rw)*3.5);z-index:1;pointer-events:none;
+  border-radius:calc(var(--rw)*.1);
+  background-image:var(--grain),
+    linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 7%,rgba(255,255,255,0) 20%),
+    linear-gradient(100deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.06) 47%,rgba(255,255,255,0) 62%),
+    linear-gradient(180deg,rgba(0,0,0,0) 78%,rgba(0,0,0,.30) 100%);
+  background-blend-mode:soft-light,normal,normal,normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset calc(var(--u)*.7) 0 calc(var(--u)*1.4) rgba(255,255,255,.07),
+    inset calc(var(--u)*-.9) 0 calc(var(--u)*1.8) rgba(0,0,0,.45),
+    inset 0 calc(var(--u)*-1.6) calc(var(--u)*2.6) rgba(0,0,0,.55),
+    inset 0 0 calc(var(--u)*2.4) rgba(0,0,0,.35)}
 .remote-btns{position:absolute;inset:0;z-index:2}
-/* ボタン共通: 樹脂の立体（上面ハイライト・側面影・押下で沈む） */
+/* ボタン共通: 成形樹脂の立体。上面はわずかに凹んだ面＋シボ、
+   縁のベベル（上辺ハイライト・左右の陰影）、側面の壁、接地影。
+   文字は印刷らしく、影と照りでわずかに浮かせる */
 .rbtn{
   position:absolute;transform:translate(-50%,-50%);
   display:grid;place-items:center;width:calc(var(--u)*10);height:calc(var(--u)*10);padding:0;cursor:pointer;
   font-family:inherit;font-weight:800;font-size:calc(var(--u)*3.4);line-height:1;color:#e8e8ea;
-  background:linear-gradient(180deg,#4c4c52,#2e2e33 55%,#1d1d20);
-  border:1px solid rgba(0,0,0,.85);border-radius:calc(var(--u)*1.1);
+  background-image:var(--grain),
+    radial-gradient(130% 105% at 50% 12%,#5c5c63 0%,#3a3a40 42%,#26262b 76%,#1b1b1f 100%);
+  background-blend-mode:soft-light,normal;
+  border:1px solid rgba(0,0,0,.9);border-radius:calc(var(--u)*1.1);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.4),
-    inset 0 calc(var(--u)*-.6) calc(var(--u)*1.1) rgba(0,0,0,.55),
-    0 calc(var(--u)*.7) 0 #0c0c0e,
-    0 calc(var(--u)*1.3) calc(var(--u)*1.8) rgba(0,0,0,.5);
-  text-shadow:0 1px 2px rgba(0,0,0,.8);
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset calc(var(--u)*.45) 0 calc(var(--u)*.8) rgba(255,255,255,.08),
+    inset calc(var(--u)*-.45) 0 calc(var(--u)*.8) rgba(0,0,0,.35),
+    inset 0 calc(var(--u)*-.7) calc(var(--u)*1.2) rgba(0,0,0,.60),
+    0 calc(var(--u)*.7) 0 #0a0a0c,
+    0 calc(var(--u)*1.15) calc(var(--u)*.7) rgba(0,0,0,.55),
+    0 calc(var(--u)*1.7) calc(var(--u)*2.2) rgba(0,0,0,.40);
+  text-shadow:0 -1px 1px rgba(0,0,0,.85),0 1px 1px rgba(255,255,255,.16);
   transition:transform 380ms var(--spring),box-shadow var(--dur-fast) ease,color var(--dur-fast) ease;
 }
 .rbtn:hover,.rbtn:focus-visible{color:var(--accent)}
-.rbtn:active{transform:translate(-50%,-44%) scale(.97);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 calc(var(--u)*-.3) calc(var(--u)*.8) rgba(0,0,0,.6),0 calc(var(--u)*.2) 0 #0c0c0e,0 calc(var(--u)*.6) calc(var(--u)*1.1) rgba(0,0,0,.5)}
-/* 電源ボタン: 写真の赤い丸ボタン（装飾） */
+.rbtn:active{transform:translate(-50%,-43%) scale(.97);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 calc(var(--u)*.5) calc(var(--u)*1.1) rgba(0,0,0,.65),
+    inset 0 calc(var(--u)*-.3) calc(var(--u)*.7) rgba(0,0,0,.55),
+    0 calc(var(--u)*.18) 0 #0a0a0c,
+    0 calc(var(--u)*.55) calc(var(--u)*1) rgba(0,0,0,.5)}
+/* 電源ボタン: 写真の赤い丸ボタン。光沢のあるドーム形。
+   電源OFF中は脈打って光り、押す場所を誘導する */
 .power{left:50%;top:52.8%;width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;
   font-size:calc(var(--u)*1.9);color:#fff;
-  background:radial-gradient(90% 90% at 50% 28%,#ff7a6e,#e02b1d 58%,#9c1309)}
-.power:hover,.power:focus-visible{color:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.5),0 calc(var(--u)*.7) 0 #5c0a04,0 calc(var(--u)*1.3) calc(var(--u)*1.8) rgba(0,0,0,.5)}
+  background-image:var(--grain),
+    radial-gradient(55% 42% at 36% 24%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
+    radial-gradient(95% 95% at 50% 30%,#ff8a7a,#e02b1d 55%,#8f1007 100%);
+  background-blend-mode:soft-light,normal,normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),
+    0 calc(var(--u)*.6) 0 #4d0803,
+    0 calc(var(--u)*1.1) calc(var(--u)*1.7) rgba(0,0,0,.55)}
+.power:hover,.power:focus-visible{color:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.5),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),0 calc(var(--u)*.6) 0 #4d0803,0 calc(var(--u)*1.1) calc(var(--u)*1.7) rgba(0,0,0,.55)}
+.start.power-off .power{animation:power-pulse 1.8s ease-in-out infinite}
+@keyframes power-pulse{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),0 calc(var(--u)*.6) 0 #4d0803,0 0 calc(var(--u)*.8) rgba(255,90,70,.35)}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.65),0 calc(var(--u)*.6) 0 #4d0803,0 0 calc(var(--u)*2.6) rgba(255,90,70,.95)}}
 /* テンキー: 123/456/789/0 の3列グリッド（写真の角丸長方形ボタン）。
    高さは行間隔（2.8svh）より小さくして縦に重ならない。1〜6だけ項目に対応 */
 .num{width:calc(var(--rw)*.28);height:2.3svh;font-size:min(calc(var(--u)*2.4),1.75svh);line-height:.95}
@@ -189,18 +259,34 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(var(--u)*.7) 0;
   font-size:calc(var(--u)*2.1);color:#fff}
 .rocker span{display:block;line-height:1}
-.rocker-l{left:calc(50% - var(--rw)*.32);background:linear-gradient(180deg,#7fc46a,#4d9a3d 55%,#35702a)}
-.rocker-r{left:calc(50% + var(--rw)*.32);background:linear-gradient(180deg,#4db3d9,#1f8ab5 55%,#146484)}
+.rocker-l{left:calc(50% - var(--rw)*.32);
+  background-image:var(--grain),
+    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 34%),
+    radial-gradient(130% 60% at 50% 8%,#8fd177,#4d9a3d 55%,#2c6122 100%);
+  background-blend-mode:soft-light,normal,normal}
+.rocker-r{left:calc(50% + var(--rw)*.32);
+  background-image:var(--grain),
+    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 34%),
+    radial-gradient(130% 60% at 50% 8%,#63c2e4,#1f8ab5 55%,#0f5574 100%);
+  background-blend-mode:soft-light,normal,normal}
 .rocker:hover,.rocker:focus-visible{color:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.35) rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.5),0 calc(var(--u)*.7) 0 #0c0c0e,0 calc(var(--u)*1.3) calc(var(--u)*1.8) rgba(0,0,0,.5)}
 /* 十字キー: 写真の円形パッド＋中央決定ボタン。筐体幅の約75%まで拡大 */
 .dpad{position:absolute;left:50%;top:81.5%;width:calc(var(--rw)*.75);height:calc(var(--rw)*.75);
   transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(90% 90% at 50% 30%,#3d3d43,#222227 68%,#151517);
-  box-shadow:inset 0 calc(var(--u)*.8) calc(var(--u)*1.6) rgba(0,0,0,.7),
-    inset 0 calc(var(--u)*-.5) calc(var(--u)*.9) rgba(255,255,255,.16),
-    0 1px 0 rgba(255,255,255,.14)}
+  background-image:var(--grain),
+    radial-gradient(closest-side at 50% 50%,
+      #17171a 0%,#1e1e22 34%,#34343b 52%,#3d3d44 66%,#26262b 84%,#141416 100%),
+    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 30%);
+  background-blend-mode:soft-light,normal,normal;
+  box-shadow:
+    inset 0 calc(var(--u)*.9) calc(var(--u)*1.7) rgba(0,0,0,.75),
+    inset 0 calc(var(--u)*-.6) calc(var(--u)*1) rgba(255,255,255,.18),
+    inset 0 0 0 1px rgba(0,0,0,.8),
+    0 1px 0 rgba(255,255,255,.16),
+    0 calc(var(--u)*.8) calc(var(--u)*1.6) rgba(0,0,0,.45)}
 .arrow{width:calc(var(--rw)*.17);height:calc(var(--rw)*.17);border-radius:50%;font-size:calc(var(--rw)*.09);
-  background:transparent;border-color:transparent;box-shadow:none;color:#c9c9ce}
+  background:transparent;border-color:transparent;box-shadow:none;color:#d4d4d9;
+  text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 1px rgba(255,255,255,.22)}
 .arrow:hover,.arrow:focus-visible{color:var(--accent)}
 .arrow:active{transform:translate(-50%,-50%) scale(.9);box-shadow:none}
 .arrow.up{left:50%;top:calc(81.5% - var(--rw)*.255)}
@@ -209,13 +295,19 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .arrow.next{left:calc(50% + var(--rw)*.255);top:81.5%}
 .decide{
   left:50%;top:81.5%;width:calc(var(--rw)*.30);height:calc(var(--rw)*.30);border-radius:50%;
-  background:radial-gradient(90% 90% at 50% 26%,#6b6b72,#3a3a40 58%,#222226);
+  background-image:var(--grain),
+    radial-gradient(48% 36% at 36% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
+    radial-gradient(95% 95% at 50% 28%,#74747c,#3d3d44 55%,#1e1e22 100%);
+  background-blend-mode:soft-light,normal,normal;
   box-shadow:
     inset 0 0 0 calc(var(--u)*.5) rgba(255,255,255,.14),
-    inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 calc(var(--u)*-.9) calc(var(--u)*1.6) rgba(0,0,0,.55),
-    0 calc(var(--u)*.9) 0 #0c0c0e,
-    0 calc(var(--u)*1.7) calc(var(--u)*2.4) rgba(0,0,0,.55);
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset calc(var(--u)*.6) 0 calc(var(--u)*1.1) rgba(255,255,255,.08),
+    inset calc(var(--u)*-.6) 0 calc(var(--u)*1.1) rgba(0,0,0,.4),
+    inset 0 calc(var(--u)*-.9) calc(var(--u)*1.6) rgba(0,0,0,.6),
+    0 calc(var(--u)*.9) 0 #0a0a0c,
+    0 calc(var(--u)*1.5) calc(var(--u)*1.2) rgba(0,0,0,.55),
+    0 calc(var(--u)*2.1) calc(var(--u)*2.8) rgba(0,0,0,.4);
 }
 .decide:hover,.decide:focus-visible{box-shadow:
     inset 0 0 0 calc(var(--u)*.5) rgba(76,239,255,.6),
@@ -231,13 +323,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .small-btns{position:absolute;left:50%;top:96%;transform:translateX(-50%);
   display:grid;grid-template-columns:repeat(4,calc(var(--rw)*.19));gap:calc(var(--u)*.35) calc(var(--rw)*.045)}
 .small-btns span{display:block;height:1.7svh;border-radius:calc(var(--u)*.8);
-  background:linear-gradient(180deg,#45454b,#2a2a2f 55%,#1b1b1e);
-  border:1px solid rgba(0,0,0,.85);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 calc(var(--u)*.5) 0 #0c0c0e}
-.small-btns span:nth-child(5){background:linear-gradient(180deg,#5a7fd6,#3455a8 55%,#243d7a)}
-.small-btns span:nth-child(6){background:linear-gradient(180deg,#d66a5a,#a83a2a 55%,#7a281c)}
-.small-btns span:nth-child(7){background:linear-gradient(180deg,#6ab56a,#3d8a3d 55%,#2a642a)}
-.small-btns span:nth-child(8){background:linear-gradient(180deg,#e0b84d,#b58a1f 55%,#856314)}
+  background-image:var(--grain),
+    radial-gradient(130% 110% at 50% 10%,#55555c,#2e2e33 55%,#1a1a1e 100%);
+  background-blend-mode:soft-light,normal;
+  border:1px solid rgba(0,0,0,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 calc(var(--u)*-.45) calc(var(--u)*.8) rgba(0,0,0,.55),
+    0 calc(var(--u)*.5) 0 #0a0a0c,0 calc(var(--u)*.9) calc(var(--u)*1.2) rgba(0,0,0,.45)}
+.small-btns span:nth-child(5){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#6d8fdd,#3455a8 55%,#1f3568 100%)}
+.small-btns span:nth-child(6){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#e07d6c,#a83a2a 55%,#662116 100%)}
+.small-btns span:nth-child(7){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#7cc47c,#3d8a3d 55%,#215421 100%)}
+.small-btns span:nth-child(8){background-image:var(--grain),radial-gradient(130% 110% at 50% 10%,#ecc65f,#b58a1f 55%,#6f5210 100%)}
 
 /* ---------- works ---------- */
 main{display:block}
@@ -317,6 +413,8 @@ main{display:block}
 }
 @media (prefers-reduced-motion:reduce){
   .rbtn,.rbtn:hover,.rbtn:active,.panel{transition:none}
+  .power-hint,.start.power-off .power{animation:none}
+  .screen-off,.carousel,.stand{transition:none}
   .work-img,.work-img:hover,.work-img:active{transform:none;transition:none}
   .work-img-inner,.work-img:hover .work-img-inner{transform:none;transition:none}
   .work,.work:hover h3,.index-list li:hover .idx-name,
@@ -349,6 +447,8 @@ main{display:block}
 @keyframes boot-glow{to{opacity:1}}
 .boot.boot-skip{animation:none;opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .25s ease,visibility 0s .25s}
+/* 電源OFF中・起動完了後は隠す。再表示でCSSアニメーションが頭から再生される */
+.boot.boot-done{display:none}
 .boot-flash{position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none;
   animation:boot-flash .55s ease-out .4s}
 @keyframes boot-flash{0%{opacity:0}16%{opacity:.85}100%{opacity:0}}

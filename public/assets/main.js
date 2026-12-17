@@ -3,6 +3,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function applyMotionPreference() {
     document.documentElement.classList.toggle('reduced', reduced.matches);
+    if (!reduced.matches && powerOn) ensureLoop();
   }
   if (reduced.addEventListener) reduced.addEventListener('change', applyMotionPreference);
   applyMotionPreference();
@@ -13,6 +14,7 @@
   // それ以前に鳴らそうとしても黙って何もしない（エラーにしない）。
   // 自動再生が許可されている環境では、起動ムービーの音も頭から鳴る。
   var audioCtx = null, masterGain = null, bootNodes = [], bootCuesDone = false, bootActive = false;
+  var bootStart = 0, powerOn = false;
   function ensureAudio() {
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -81,7 +83,7 @@
   function scheduleBootSounds() {
     if (bootCuesDone || !bootActive || !audioReady()) return;
     bootCuesDone = true;
-    var elapsed = performance.now() / 1000;
+    var elapsed = (performance.now() - bootStart) / 1000;
     function at(sec, fn) { if (sec > elapsed) fn(sec - elapsed); }
     at(0.32, function (d) { tone(1046, { type: 'square', dur: 0.14, vol: 0.045, delay: d, boot: true }); });
     [0.9, 1.1, 1.3, 1.75, 1.9, 2.05, 2.2, 2.35, 2.55].forEach(function (sec) {
@@ -101,6 +103,11 @@
     tone(1318, { dur: 0.2, vol: 0.05, delay: 0.07 });
   }
   function soundPower() { tone(1046, { type: 'square', dur: 0.14, vol: 0.04 }); }
+  // 電源OFF: 下がる電子音＋小さなクリック（画面が消える音）
+  function soundPowerOff() {
+    tone(880, { type: 'triangle', dur: 0.28, vol: 0.045, slideTo: 220 });
+    tone(1568, { type: 'square', dur: 0.05, vol: 0.02, delay: 0.02 });
+  }
   function soundError() { tone(196, { type: 'square', dur: 0.09, vol: 0.025 }); }
   // 最初の操作で有効化する。起動中なら残りの起動音も予約する
   // （スキップ操作の場合は直後に止められ、代わりに決定音が鳴る）。
@@ -115,23 +122,51 @@
   document.addEventListener('pointerdown', unlockAudio, true);
   document.addEventListener('keydown', unlockAudio, true);
 
-  // 起動ムービー: CSSアニメーション（約5.2秒）が本体。ここでは
-  // クリック/キー/タップでの即スキップ、メモリカウント、
-  // 終了後の後片付けだけを行う。省略条件なしで毎回再生する
-  // （reduced-motion でも再生する。本人の明示希望）。
+  // 電源と起動ムービー: 初期状態は電源OFF（モニター消灯＋リモコン）。
+  // 電源ボタンを押すと起動ムービー（CSSアニメーション約5.2秒）が
+  // 最初から再生されてメニューになる。もう一度押すと電源が落ちて
+  // 画面が消える。押下がユーザー操作になるので音も頭から鳴る。
   var boot = document.getElementById('boot');
-  if (boot) {
+  var startEl = document.querySelector('.start');
+  var powerBtn = document.getElementById('power');
+  var bootDone = true, bootTimer = null, memTimer = null, memDelay = null;
+  var mem = boot ? boot.querySelector('.boot-mem') : null;
+  function finishBoot(skip) {
+    if (bootDone) return;
+    bootDone = true;
+    bootActive = false;
+    document.removeEventListener('pointerdown', skipBoot, true);
+    document.removeEventListener('keydown', skipBoot, true);
+    if (bootTimer) clearTimeout(bootTimer);
+    if (memDelay) clearTimeout(memDelay);
+    if (memTimer) clearInterval(memTimer);
+    if (skip) { stopBootSounds(); soundDecide(); boot.classList.add('boot-skip'); }
+    setTimeout(function () { boot.classList.add('boot-done'); }, skip ? 350 : 50);
+  }
+  function skipBoot(e) {
+    if (e.type === 'keydown' &&
+        (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    finishBoot(true);
+  }
+  function startBoot() {
+    if (!boot) return;
+    bootDone = false;
     bootActive = true;
-    // 自動再生が許可されていれば起動音も頭から鳴らす。制限されて
-    // いれば suspended のまま何も鳴らず、最初の操作で有効化される。
+    bootCuesDone = false;
+    // display:none→block でCSSアニメーションを頭から再生する
+    boot.classList.add('boot-done');
+    boot.classList.remove('boot-skip');
+    void boot.offsetWidth;
+    boot.classList.remove('boot-done');
+    bootStart = performance.now();
     ensureAudio();
     if (audioCtx && audioCtx.resume) {
       var rp = audioCtx.resume();
       if (rp && rp.then) rp.then(scheduleBootSounds, function () {});
     }
     scheduleBootSounds();
-    var bootDone = false, bootTimer = null, memTimer = null, memDelay = null;
-    var mem = boot.querySelector('.boot-mem');
     if (mem) {
       mem.textContent = '0';
       memDelay = setTimeout(function () {
@@ -143,28 +178,27 @@
         }, 30);
       }, 1150);
     }
-    function finishBoot(skip) {
-      if (bootDone) return;
-      bootDone = true;
-      bootActive = false;
-      document.removeEventListener('pointerdown', skipBoot, true);
-      document.removeEventListener('keydown', skipBoot, true);
-      if (bootTimer) clearTimeout(bootTimer);
-      if (memDelay) clearTimeout(memDelay);
-      if (memTimer) clearInterval(memTimer);
-      if (skip) { stopBootSounds(); soundDecide(); boot.classList.add('boot-skip'); }
-      setTimeout(function () { boot.remove(); }, skip ? 350 : 50);
-    }
-    function skipBoot(e) {
-      if (e.type === 'keydown' &&
-          (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) return;
-      e.preventDefault();
-      e.stopPropagation();
-      finishBoot(true);
-    }
     document.addEventListener('pointerdown', skipBoot, true);
     document.addEventListener('keydown', skipBoot, true);
     bootTimer = setTimeout(function () { finishBoot(false); }, 5350);
+  }
+  function setPower(on) {
+    powerOn = on;
+    if (startEl) startEl.classList.toggle('power-off', !on);
+    if (powerBtn) powerBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) {
+      startBoot();
+      ensureLoop();
+    } else {
+      soundPowerOff();
+    }
+  }
+  // 初期状態: 電源OFF。起動ムービーは隠し、消灯画面＋リモコンから始める
+  if (boot) boot.classList.add('boot-done');
+  if (startEl) startEl.classList.add('power-off');
+  if (powerBtn) {
+    powerBtn.setAttribute('aria-pressed', 'false');
+    powerBtn.addEventListener('click', function () { setPower(!powerOn); });
   }
 
   // カルーセル: 一点透視の3Dシーン。パネルは円弧上に
@@ -184,6 +218,15 @@
   var STEP = 40, RADIUS = 60, TILT = 4;
   var selected = 0;
   var pos = 0, targetPos = 0, velocity = 0, animating = false, lastTime = 0;
+  var standEl = document.querySelector('.stand');
+  var shadowH = 0;
+  // 浮遊モーション: パネルがゆっくり上下に揺れ、影は選択中パネルの
+  // 高さに同期して大きさ・濃さ・ぼけが変わる（高いほど小さく薄くぼける）。
+  // 回転バネとは独立した縦方向のオフセットなので競合しない。
+  function floatH(i, now) {
+    if (reduced.matches || !powerOn) return 0;
+    return Math.sin(now / 1000 * (Math.PI * 2 / 4.6) + i * 0.6);
+  }
   function wrapRel(d) {
     var n = items.length;
     d = ((d % n) + n) % n;
@@ -191,9 +234,11 @@
     return d;
   }
   function render() {
+    var now = performance.now();
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
-      item.style.transform = 'translate(-50%,-50%) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(calc(var(--u) * ' + RADIUS + ')) rotateY(' + (rel * STEP * 0.25).toFixed(3) + 'deg)';
+      var bob = -floatH(i, now) * 0.55; // --u 単位の上下オフセット
+      item.style.transform = 'translate(-50%,-50%) translateY(calc(var(--u) * ' + bob.toFixed(3) + ')) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(calc(var(--u) * ' + RADIUS + ')) rotateY(' + (rel * STEP * 0.25).toFixed(3) + 'deg)';
       item.style.opacity = a >= 2.6 ? '0' : a > 2 ? String(1 - (a - 2) / 0.6 * 0.5) : a > 1 ? String(1 - (a - 1) * 0.45) : '1';
       item.style.filter = a > 0.02 ? 'brightness(' + (1 - Math.min(a, 2) * 0.16).toFixed(3) + ')' : '';
       item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
@@ -204,6 +249,22 @@
     numBtns.forEach(function (btn, i) {
       btn.classList.toggle('is-current', i === selected);
     });
+    if (standEl) {
+      // 影を選択中パネルの高さに同期（切替時は滑らかに追従）
+      shadowH += (floatH(selected, now) - shadowH) * 0.08;
+      var h = shadowH;
+      standEl.style.transform = 'scale(' + (1 - h * 0.055).toFixed(4) + ')';
+      standEl.style.opacity = (0.94 - h * 0.20).toFixed(3);
+      standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.38).toFixed(3) + '))';
+    }
+  }
+  // 浮遊中（電源ON・reduced-motionでない）は常時ループ、
+  // それ以外はバネが収まったら止める
+  function ensureLoop() {
+    if (animating || !items) return;
+    animating = true;
+    lastTime = performance.now();
+    requestAnimationFrame(tick);
   }
   function tick(now) {
     var dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -214,16 +275,17 @@
     velocity += accel * dt;
     pos += velocity * dt;
     if (Math.abs(targetPos - pos) < 0.0005 && Math.abs(velocity) < 0.0005) {
-      pos = targetPos; velocity = 0; animating = false;
+      pos = targetPos; velocity = 0;
       render();
-      return;
+      if (reduced.matches || !powerOn) { animating = false; return; }
+    } else {
+      render();
     }
-    render();
     requestAnimationFrame(tick);
   }
   function select(i) {
     var n = items.length;
-    if (!n) return;
+    if (!n || !powerOn) return;
     var next = ((i % n) + n) % n;
     var delta = wrapRel(next - selected);
     targetPos += delta;
@@ -234,13 +296,10 @@
       return;
     }
     render();
-    if (!animating) {
-      animating = true;
-      lastTime = performance.now();
-      requestAnimationFrame(tick);
-    }
+    ensureLoop();
   }
   function go() {
+    if (!powerOn || bootActive) return;
     var item = items[selected];
     if (item) { soundDecide(); window.open(item.href, '_blank', 'noopener'); }
   }
@@ -253,13 +312,12 @@
     btn.addEventListener('click', function () { select(selected + parseInt(btn.getAttribute('data-step'), 10)); });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.num:not([data-select])'), function (btn) {
-    btn.addEventListener('click', soundError);
+    btn.addEventListener('click', function () { if (powerOn) soundError(); });
   });
-  var power = document.getElementById('power');
-  if (power) power.addEventListener('click', soundPower);
   if (decide) decide.addEventListener('click', go);
   items.forEach(function (item, i) {
     item.addEventListener('click', function (e) {
+      if (!powerOn || bootActive) { e.preventDefault(); return; }
       if (i !== selected) { e.preventDefault(); select(i); }
       else soundDecide();
     });
@@ -268,6 +326,7 @@
   var start = document.querySelector('.start');
   if (start) {
     start.addEventListener('keydown', function (e) {
+      if (!powerOn) return;
       if (/^[1-6]$/.test(e.key)) { select(parseInt(e.key, 10) - 1); }
       else if (/^[7-90]$/.test(e.key)) { soundError(); }
       else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
