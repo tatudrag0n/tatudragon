@@ -19,9 +19,13 @@ Custom Domain（tatudragon.mct-official.com）は Cloudflare ダッシュボー�
   メニューシーンが現れます。クリック / キー / タップでスキップできます。
   もう一度電源を押すと画面が消え、再度押すと起動ムービーが再生されます
 - パネルは常時ゆっくり浮遊し、影も高さに同期して大きさ・濃さ・
-  ぼけが変わります（`prefers-reduced-motion` では停止）
+  ぼけが変わります。モーションは常時有効です
+  （`prefers-reduced-motion` では止めません。本人のPCで動きが
+  見えなかったため、判定自体を外しています）
 - メニュー項目は6つ: YouTube（歌ってみた）/ Instagram / X / Github /
-  Mifron / Crewmate。中央が選択中、左右は前後の項目が傾いて見えます
+  Mifron / Crewmate。60°刻みの真円リングに並び、中央が選択中、
+  左右は前後の項目が傾いて見えます。後ろ側に回ったパネルは
+  背面（暗い筐体＋放熱スリット＋ネジ）として隙間から見えます
 - パネル表示はアイコン＋項目名のみ（Mifron / Crewmate は実ロゴ画像、
   他はインラインSVG）
 - 操作はリモコンで行います: 数字キー1〜6で直接選択（7〜0は反応のみ）、
@@ -76,7 +80,9 @@ npx wrangler deploy
 
 デプロイ後の確認:
 
-- https://tatudragon.mct-official.com/ が 200 で、起動ムービー→メニュー表示になるか
+- https://tatudragon.mct-official.com/ が 200 で、初期状態が電源OFF
+  （消灯＋「電源を押せ」）で、電源ボタンを押すと起動ムービー→
+  メニュー表示になるか
 - リモコンの矢印・数字キーで選択が回るか
 - レスポンスヘッダに `Content-Security-Policy` があるか
 
