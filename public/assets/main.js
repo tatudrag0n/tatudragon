@@ -1,4 +1,4 @@
-// スタートメニュー: カルーセル選択とリモコン操作。
+// スタートメニュー: カルーセル選択とデンモク操作。
 (function () {
   // モーションは常時有効。prefers-reduced-motion でも止めない
   // （本人の環境では有効になっており、切替・浮遊・影が全部止まって
@@ -119,7 +119,7 @@
   document.addEventListener('pointerdown', unlockAudio, true);
   document.addEventListener('keydown', unlockAudio, true);
 
-  // 電源と起動ムービー: 初期状態は電源OFF（モニター消灯＋リモコン）。
+  // 電源と起動ムービー: 初期状態は電源OFF（モニター消灯＋デンモク）。
   // 電源ボタンを押すと起動ムービー（CSSアニメーション約5.2秒）が
   // 最初から再生されてメニューになる。もう一度押すと電源が落ちて
   // 画面が消える。押下がユーザー操作になるので音も頭から鳴る。
@@ -195,7 +195,7 @@
       soundPowerOff();
     }
   }
-  // 初期状態: 電源OFF。起動ムービーは隠し、消灯画面＋リモコンから始める
+  // 初期状態: 電源OFF。起動ムービーは隠し、消灯画面＋デンモクから始める
   if (boot) boot.classList.add('boot-done');
   if (startEl) startEl.classList.add('power-off');
   if (powerBtn) {
@@ -210,7 +210,7 @@
   // backface-visibility）。重なりは preserve-3d の奥行きで決まり、
   // 手前のパネルが奥の背面を隠す。上下辺は中央の消失点へ収束する。
   // リング全体が rotateX(4deg) で上奥へ傾く。消失点は .start の
-  // perspective-origin（中央パネルの中心）で、リモコン面と共有する。
+  // perspective-origin（中央パネルの中心）で、デンモク面と共有する。
   // 選択切替は角度 pos をバネで動かし、各パネルの位置は角度から
   // 決定的に計算する（個別の拡大縮小・台形変形はしない）。
   var items = Array.prototype.slice.call(document.querySelectorAll('.panel'));
@@ -350,13 +350,9 @@
   numBtns.forEach(function (btn) {
     btn.addEventListener('click', function () { select(parseInt(btn.getAttribute('data-select'), 10)); });
   });
-  // 矢印ボタン: 選択を1つずつ回す。数字7〜0は対応項目なしで
-  // 選択は変えず、小さなエラー音だけ鳴らす
+  // デンモクの前後ボタン: 選択を1つずつ回す
   Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (btn) {
     btn.addEventListener('click', function () { select(selected + parseInt(btn.getAttribute('data-step'), 10)); });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('.num:not([data-select])'), function (btn) {
-    btn.addEventListener('click', function () { if (powerOn) soundError(); });
   });
   if (decide) decide.addEventListener('click', go);
   items.forEach(function (item, i) {
