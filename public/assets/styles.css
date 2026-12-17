@@ -166,7 +166,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .start.power-off .screen-off{opacity:1;pointer-events:auto}
 .start.power-off .carousel,.start.power-off .stand{opacity:0;visibility:hidden;
   transition:opacity .22s ease,visibility 0s .22s}
-.carousel,.stand{transition:opacity .3s ease}
+.carousel{transition:opacity .3s ease}
 .start.power-off .bezel-logo{opacity:.45}
 .start.power-off .bezel-led{
   background:radial-gradient(circle at 35% 35%,#ffe2b8,#f08a24 55%,#8a4a08);
@@ -350,8 +350,8 @@ main{display:block}
 .work{margin-bottom:56px}
 /* スクロールイン: 画面に入った作品が一回だけ、移動主体でせり上がる。
    JSが.inを付ける。JS無効時は通常表示のまま。 */
-.js:not(.reduced) .work{transform:translateY(44px)}
-.js:not(.reduced) .work.in{transform:translateY(0);transition:transform 640ms var(--spring)}
+.js .work{transform:translateY(44px)}
+.js .work.in{transform:translateY(0);transition:transform 640ms var(--spring)}
 .work-img{
   display:block;background:var(--ink);border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);
   overflow:hidden;
@@ -361,7 +361,7 @@ main{display:block}
 .work-img-inner{display:block;transition:transform 480ms var(--ease-out)}
 .work-img:hover .work-img-inner,.work-img:focus-visible .work-img-inner{transform:scale(1.04)}
 .work-img img{display:block;width:100%;height:auto}
-.js:not(.reduced) .work-img img{transform:translateY(calc(var(--par,0) * 1%)) scale(1.14)}
+.js .work-img img{transform:translateY(calc(var(--par,0) * 1%)) scale(1.14)}
 .work-img:hover,.work-img:focus-visible{box-shadow:4px 4px 0 var(--line);transform:translate(4px,4px)}
 .work-img:active{box-shadow:1px 1px 0 var(--line);transform:translate(7px,7px);transition-duration:var(--dur-fast)}
 .work h3{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.25;transition:transform 380ms var(--ease-out)}
@@ -414,17 +414,6 @@ main{display:block}
   .work{margin-bottom:48px}
   .index-list li{grid-template-columns:minmax(0,1fr) auto}
     .stamp-band{margin-right:0}
-}
-@media (prefers-reduced-motion:reduce){
-  .rbtn,.rbtn:hover,.rbtn:active,.panel,.panel-icon{transition:none}
-  .panel:hover .panel-icon,.panel:focus-visible .panel-icon{transform:none}
-  .power-hint,.start.power-off .power{animation:none}
-  .screen-off,.carousel,.stand{transition:none}
-  .work-img,.work-img:hover,.work-img:active{transform:none;transition:none}
-  .work-img-inner,.work-img:hover .work-img-inner{transform:none;transition:none}
-  .work,.work:hover h3,.index-list li:hover .idx-name,
-  .song-links a:hover{transform:none;transition:none}
-  .js:not(.reduced) .work,.js:not(.reduced) .work-img img{transform:none}
 }
 
 .song-links{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}

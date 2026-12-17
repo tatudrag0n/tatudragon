@@ -1,12 +1,9 @@
 // スタートメニュー: カルーセル選択とリモコン操作。
 (function () {
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function applyMotionPreference() {
-    document.documentElement.classList.toggle('reduced', reduced.matches);
-    if (!reduced.matches && powerOn) ensureLoop();
-  }
-  if (reduced.addEventListener) reduced.addEventListener('change', applyMotionPreference);
-  applyMotionPreference();
+  // モーションは常時有効。prefers-reduced-motion でも止めない
+  // （本人の環境では有効になっており、切替・浮遊・影が全部止まって
+  // いた。本人が明示的に動きを求めているため、起動ムービーと同様に
+  // 省略条件を全廃した）。
   document.documentElement.classList.add('js');
 
   // 音: WebAudioで合成する（外部ファイルなし）。ブラウザの自動再生
@@ -229,7 +226,7 @@
   // 高さに同期して大きさ・濃さ・ぼけが変わる（高いほど小さく薄くぼける）。
   // 回転バネとは独立した縦方向のオフセットなので競合しない。
   function floatH(i, now) {
-    if (reduced.matches || !powerOn) return 0;
+    if (!powerOn) return 0;
     return Math.sin(now / 1000 * (Math.PI * 2 / 3.8) + i * 0.85);
   }
   // 入場モーション: メニュー表示時にパネルが下からスプリングで
@@ -238,7 +235,6 @@
   // easeOutBackで終点を行き過ぎて戻る。汎用ease-in-outフェードは使わない。
   var enterStart = -1e9;
   function beginEntrance() {
-    if (reduced.matches) { enterStart = -1e9; return; }
     enterStart = performance.now();
     ensureLoop();
   }
@@ -248,7 +244,6 @@
   }
   var ENTER_DELAY = [0, 90, 175, 245]; // |rel| 0..3 の遅れ(ms)
   function enterF(i, now) {
-    if (reduced.matches) return 1;
     var d = Math.abs(wrapRel(i - selected));
     var p = (now - enterStart - ENTER_DELAY[Math.min(d, 3)]) / 620;
     if (p >= 1) return 1;
@@ -269,13 +264,15 @@
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
       var fh = floatH(i, now);
-      var bob = -fh * 1.7; // --u 単位。目に見える振幅で浮遊する
-      var sway = reduced.matches || !powerOn ? 0 :
+      // 切替中は回転速度に応じてパネルが浮き上がる（影も連動する）
+      var lift = Math.min(Math.abs(velocity) * 1.1, 1.8) * (a < 0.6 ? 1 : 0.45);
+      var bob = -fh * 1.7 - lift; // --u 単位。目に見える振幅で浮遊する
+      var sway = !powerOn ? 0 :
         Math.sin(now / 1000 * (Math.PI * 2 / 5.2) + i * 0.85) * (a < 0.5 ? 1.5 : 0.8);
       var ef = enterF(i, now);
       var enterY = (1 - ef) * 15; // 下から立ち上がる（行き過ぎて戻る）
       var enterScale = 0.8 + 0.2 * ef;
-      var hTarget = (!reduced.matches && powerOn && i === hoverIndex) ? 1 : 0;
+      var hTarget = (powerOn && i === hoverIndex) ? 1 : 0;
       hoverAmt[i] += (hTarget - hoverAmt[i]) * 0.16;
       var hov = hoverAmt[i];
       item.style.transform = 'translate(-50%,-50%)' +
@@ -299,15 +296,15 @@
     });
     if (standEl) {
       // 影を選択中パネルの高さに同期（切替時は滑らかに追従）
-      shadowH += (floatH(selected, now) - shadowH) * 0.08;
-      var h = shadowH;
+      shadowH += (floatH(selected, now) - shadowH) * 0.14;
+      // 切替の浮き上がりにも同期（速く回るほど影が小さく薄くぼける）
+      var h = shadowH + Math.min(Math.abs(velocity) * 0.45, 0.8);
       standEl.style.transform = 'scale(' + (1 - h * 0.12).toFixed(4) + ')';
-      standEl.style.opacity = (0.94 - h * 0.36).toFixed(3);
+      standEl.style.opacity = Math.min(1, Math.max(0.15, 0.94 - h * 0.36)).toFixed(3);
       standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.85).toFixed(3) + '))';
     }
   }
-  // 浮遊中（電源ON・reduced-motionでない）は常時ループ、
-  // それ以外はバネが収まったら止める
+  // 浮遊中（電源ON）は常時ループ、電源OFFではバネが収まったら止める
   function ensureLoop() {
     if (animating || !items) return;
     animating = true;
@@ -318,14 +315,14 @@
     var dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
     // バネ積分: stiffness/damping で行き過ぎて収まる
-    var stiffness = 150, damping = 13; // 減衰比約0.53: 行き過ぎて戻る
+    var stiffness = 105, damping = 10.5; // 減衰比約0.51: 行き過ぎて戻る。収束まで約0.8秒で目に見える長さ
     var accel = (targetPos - pos) * stiffness - velocity * damping;
     velocity += accel * dt;
     pos += velocity * dt;
     if (Math.abs(targetPos - pos) < 0.0005 && Math.abs(velocity) < 0.0005) {
       pos = targetPos; velocity = 0;
       render();
-      if (reduced.matches || !powerOn) { animating = false; return; }
+      if (!powerOn) { animating = false; return; }
     } else {
       render();
     }
@@ -339,10 +336,6 @@
     targetPos += delta;
     if (delta !== 0) { soundMove(delta); velocity += delta * 1.1; }
     selected = next;
-    if (reduced.matches) {
-      pos = targetPos; velocity = 0; render();
-      return;
-    }
     render();
     ensureLoop();
   }
