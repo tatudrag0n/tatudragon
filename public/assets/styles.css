@@ -336,7 +336,7 @@ main{display:block}
    真っ暗→電源LED点灯→画面が一瞬光る→POST→OSローディング→
    フェードしてメニューシーンが現れる。CSSのみで完結し、
    JS無効でも約5.2秒で消えてページが見える。
-   スキップと同一セッション内省略は boot.js / main.js 側。 */
+   スキップは main.js、reduced-motion省略は boot.js 側。 */
 .boot{position:absolute;inset:0;z-index:10;overflow:hidden;cursor:pointer;
   background:#000;color:#d7dae0;
   font-family:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;

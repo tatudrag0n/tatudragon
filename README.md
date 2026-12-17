@@ -15,7 +15,7 @@ Custom Domain（tatudragon.mct-official.com）は Cloudflare ダッシュボー�
 
 - 開くとPCの起動ムービー（電源ON→POST画面→OSローディング、約5秒）が流れ、
   終わるとメニューシーンが現れます。クリック / キー / タップでスキップでき、
-  同一セッション内の再訪と `prefers-reduced-motion` では再生しません
+  毎回再生します（`prefers-reduced-motion` のときだけ省略）
 - メニュー項目は6つ: YouTube（歌ってみた）/ Instagram / X / Github /
   Mifron / Crewmate。中央が選択中、左右は前後の項目が傾いて見えます
 - パネル表示はアイコン＋項目名のみ（Mifron / Crewmate は実ロゴ画像、
@@ -23,6 +23,9 @@ Custom Domain（tatudragon.mct-official.com）は Cloudflare ダッシュボー�
 - 操作はリモコンで行います: 数字キー1〜6で直接選択（7〜0は反応のみ）、
   十字キー・緑/青ロッカー・キーボードの矢印で前後移動、決定ボタン /
   Enter で選択中のリンクを新しいタブで開きます
+- 音はWebAudio合成（外部ファイルなし）: 起動ビープ・POSTのクリック音・
+  ローディング音・メニュー表示音と、選択移動/決定/電源の操作音。
+  ブラウザの自動再生制限のため、最初のクリック/キー以降に鳴ります
 - 背景の壁と床の境目はモニターの下ベゼルで、左にTEXROOTロゴ、
   右に電源LEDがあります。リモコンはベゼルの手前（画面外側）です
 
@@ -35,7 +38,7 @@ public/
   assets/
     styles.css      シーン全体の描画（一点透視・質感・起動ムービーのアニメーション）
     main.js         カルーセルとリモコン操作
-    boot.js         起動ムービーのスキップ・同一セッション省略の判定
+    boot.js         起動ムービーの再生可否（reduced-motion省略）の判定
     mifron-logo.webp    Mifron実ロゴ
     crewmate-logo.webp  Crewmate実ロゴ（ワードマーク）
     favicon.webp
