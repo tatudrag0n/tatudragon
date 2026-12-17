@@ -14,8 +14,9 @@
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="assets/styles.css?v=20261217y">
-<script src="assets/main.js?v=20261217y" defer></script>
+<script src="assets/boot.js?v=20261217z"></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261217z">
+<script src="assets/main.js?v=20261217z" defer></script>
 </head>
 <body>
 
@@ -49,11 +50,11 @@
       <span class="panel-name">Github</span>
     </a>
     <a class="panel" role="option" aria-selected="false" href="https://mifron.mct-official.com/" target="_blank" rel="noopener">
-      <span class="panel-media"><img class="panel-icon panel-logo" src="assets/mifron-logo.webp?v=20261217y" alt="" aria-hidden="true"></span>
+      <span class="panel-media"><img class="panel-icon panel-logo" src="assets/mifron-logo.webp?v=20261217z" alt="" aria-hidden="true"></span>
       <span class="panel-name">Mifron</span>
     </a>
     <a class="panel" role="option" aria-selected="false" href="https://crewmate.mct-official.com/" target="_blank" rel="noopener">
-      <span class="panel-media"><img class="panel-icon panel-logo crewmate-logo" src="assets/crewmate-logo.webp?v=20261217y" alt="" aria-hidden="true"></span>
+      <span class="panel-media"><img class="panel-icon panel-logo crewmate-logo" src="assets/crewmate-logo.webp?v=20261217z" alt="" aria-hidden="true"></span>
       <span class="panel-name">Crewmate</span>
     </a>
    </div>
@@ -90,6 +91,31 @@
       <span></span><span></span><span></span><span></span>
     </div>
   </div>
+  </div>
+  <!-- 起動ムービー: 電源ON→POST→OSローディング→メニュー表示。
+       CSSアニメーションのみで完結し、JS無効でも最後に消える。
+       クリック/キー/タップでスキップ、同一セッション内は再生しない -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-flash"></div>
+    <div class="boot-bios">
+      <p class="boot-logo">TEX<span>ROOT</span></p>
+      <p class="boot-line">TEXROOT Firmware 2.4.1</p>
+      <p class="boot-line">CPU : TEXROOT Core X8 @ 4.20 GHz</p>
+      <p class="boot-line">Memory Test : <span class="boot-mem">32768</span> MB <b>OK</b></p>
+      <p class="boot-line">Detecting devices ...</p>
+      <p class="boot-line">&nbsp;&nbsp;NVMe SSD 1024 GB <b>OK</b></p>
+      <p class="boot-line">&nbsp;&nbsp;USB Keyboard <b>OK</b></p>
+      <p class="boot-line">&nbsp;&nbsp;Display <b>OK</b></p>
+      <p class="boot-line">&nbsp;&nbsp;Network <b>OK</b></p>
+      <p class="boot-line">Boot device : NVMe SSD</p>
+    </div>
+    <div class="boot-os">
+      <p class="boot-logo boot-logo-os">TEX<span>ROOT</span></p>
+      <div class="boot-spinner"></div>
+      <div class="boot-bar"><span></span></div>
+    </div>
+    <p class="boot-skip-hint">クリック / キーでスキップ</p>
+    <div class="boot-led"></div>
   </div>
 </header>
 
