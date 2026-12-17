@@ -8,24 +8,44 @@ Custom Domain（tatudragon.mct-official.com）は Cloudflare ダッシュボー�
 付け替え済みなので、`wrangler.jsonc` に routes は書きません
 （書くと付け替えを上書きする恐れがあります）。
 
-## 構成
+## ページの構成
+
+ページは1画面だけです。TEXROOT製モニターの画面内にメニューのカルーセル、
+手前にリモコンが置かれた一点透視のシーンで、スクロールはありません。
+
+- 開くとPCの起動ムービー（電源ON→POST画面→OSローディング、約5秒）が流れ、
+  終わるとメニューシーンが現れます。クリック / キー / タップでスキップでき、
+  同一セッション内の再訪と `prefers-reduced-motion` では再生しません
+- メニュー項目は6つ: YouTube（歌ってみた）/ Instagram / X / Github /
+  Mifron / Crewmate。中央が選択中、左右は前後の項目が傾いて見えます
+- パネル表示はアイコン＋項目名のみ（Mifron / Crewmate は実ロゴ画像、
+  他はインラインSVG）
+- 操作はリモコンで行います: 数字キー1〜6で直接選択（7〜0は反応のみ）、
+  十字キー・緑/青ロッカー・キーボードの矢印で前後移動、決定ボタン /
+  Enter で選択中のリンクを新しいタブで開きます
+- 背景の壁と床の境目はモニターの下ベゼルで、左にTEXROOTロゴ、
+  右に電源LEDがあります。リモコンはベゼルの手前（画面外側）です
+
+## ファイル構成
 
 ```
 public/
-  index.html        ページ本体（1枚だけ）
-  _headers          CSP 等のセキュリティヘッダ
+  index.html        ページ本体（1枚だけ。パネル・リモコン・起動画面のDOM）
+  _headers          CSP 等のセキュリティヘッダ（/assets/* は1日キャッシュ）
   assets/
-    styles.css
-    main.js         字幕を動画のカットに同期させるだけ
-    hero.webm/mp4   作品モンタージュ（15秒・5カット・ミュート自動再生ループ）
-    poster.jpg      動画ポスター（自動再生できない環境ではこれが通常表示）
-    *.webp          各作品の実画像
+    styles.css      シーン全体の描画（一点透視・質感・起動ムービーのアニメーション）
+    main.js         カルーセルとリモコン操作
+    boot.js         起動ムービーのスキップ・同一セッション省略の判定
+    mifron-logo.webp    Mifron実ロゴ
+    crewmate-logo.webp  Crewmate実ロゴ（ワードマーク）
+    favicon.webp
+    og.jpg          共有プレビュー画像（1200×630、実シーンのスクリーンショット由来）
 wrangler.jsonc
 deploy.py           デプロイ用（下記）
 ```
 
-動画と画像は全部、自分の作品の実物（各作品の og 画像・告知画像・スタンプ実物）です。
-生成画像・ストック写真は使いません。
+生成画像・ストック写真は使いません。ロゴは実物、og.jpg は本番シーンの
+スクリーンショットを加工したものです。
 
 ## デプロイ方法
 
@@ -44,24 +64,26 @@ wrangler に渡すだけです。トークンをファイルやログに書き�
 npx wrangler deploy
 ```
 
+注意: `/assets/*` は1日キャッシュされるため、アセット（CSS / JS / ロゴ）を
+変えたら `public/index.html` 内のバージョンクエリ（`?v=...`）を必ず上げてから
+デプロイすること。上げ忘れると古いCSS/JSが新しいHTMLと組み合わさります。
+
 デプロイ後の確認:
 
-- https://tatudragon.mct-official.com/ が 200 で新しい見出しが出るか
-- `assets/hero.webm` が配信されているか
+- https://tatudragon.mct-official.com/ が 200 で、起動ムービー→メニュー表示になるか
+- リモコンの矢印・数字キーで選択が回るか
 - レスポンスヘッダに `Content-Security-Policy` があるか
 
 壊したら Cloudflare ダッシュボードの Worker `tatudragon` → バージョン履歴から
 旧バージョンへロールバックできます。
 
-## 作品を追加する手順（1分以内）
+## メニュー項目を変更する手順
 
-1. 作品の実画像を `public/assets/<名前>.webp` に置く
-   （og 画像等を `ffmpeg -i in.png -vf scale=1200:-1 -quality 82 out.webp` で変換）
-2. `public/index.html` の「今すぐ遊べる・入れる・読めるもの」か
-   「ほかに作っているもの」に、既存の `<article>` / `<li>` をコピーして
-   名前・リンク・説明1〜2行・意見1行を書き換える
-3. ヒーロー動画にも入れるなら、モンタージュを作り直して
-   `public/index.html` の字幕 `<li data-start data-end>` をカット時刻に合わせる
-4. `python3 deploy.py` でデプロイし、上の確認をする
+1. `public/index.html` の `.ring` 内の `<a class="panel">` をコピーして、
+   リンク先・アイコン・項目名を書き換える（項目数はリモコンの数字キーと
+   対応するので、増減したら `main.js` の選択ロジックも合わせる）
+2. ロゴ画像を使う場合は `public/assets/<名前>-logo.webp` に置き、
+   バージョンクエリ付きで参照する
+3. バージョンクエリを上げて `python3 deploy.py` でデプロイし、上の確認をする
 
-リンクは確認済みのURLだけ書くこと。URLが分からない作品はリンクなしで名前だけ書く。
+リンクは確認済みのURLだけ書くこと。URLが分からないものはリンクなしで名前だけ書く。
