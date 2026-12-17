@@ -129,7 +129,7 @@
   var boot = document.getElementById('boot');
   var startEl = document.querySelector('.start');
   var powerBtn = document.getElementById('power');
-  var bootDone = true, bootTimer = null, memTimer = null, memDelay = null;
+  var bootDone = true, bootTimer = null, memTimer = null, memDelay = null, enterTimer = null;
   var mem = boot ? boot.querySelector('.boot-mem') : null;
   function finishBoot(skip) {
     if (bootDone) return;
@@ -140,7 +140,7 @@
     if (bootTimer) clearTimeout(bootTimer);
     if (memDelay) clearTimeout(memDelay);
     if (memTimer) clearInterval(memTimer);
-    if (skip) { stopBootSounds(); soundDecide(); boot.classList.add('boot-skip'); }
+    if (skip) { stopBootSounds(); soundDecide(); boot.classList.add('boot-skip'); beginEntrance(); }
     setTimeout(function () { boot.classList.add('boot-done'); }, skip ? 350 : 50);
   }
   function skipBoot(e) {
@@ -181,6 +181,9 @@
     document.addEventListener('pointerdown', skipBoot, true);
     document.addEventListener('keydown', skipBoot, true);
     bootTimer = setTimeout(function () { finishBoot(false); }, 5350);
+    // パネル入場はブートのフェードアウト（4.6s）と重ねて始める
+    if (enterTimer) clearTimeout(enterTimer);
+    enterTimer = setTimeout(beginEntrance, 4550);
   }
   function setPower(on) {
     powerOn = on;
@@ -190,6 +193,8 @@
       startBoot();
       ensureLoop();
     } else {
+      if (enterTimer) clearTimeout(enterTimer);
+      enterStart = -1e9;
       soundPowerOff();
     }
   }
@@ -225,8 +230,34 @@
   // 回転バネとは独立した縦方向のオフセットなので競合しない。
   function floatH(i, now) {
     if (reduced.matches || !powerOn) return 0;
-    return Math.sin(now / 1000 * (Math.PI * 2 / 4.6) + i * 0.6);
+    return Math.sin(now / 1000 * (Math.PI * 2 / 3.8) + i * 0.85);
   }
+  // 入場モーション: メニュー表示時にパネルが下からスプリングで
+  // 立ち上がる。中央（主役）が先、左右は非一様な遅れで追う
+  // （choreograph: 一様stagger禁止、遅れは重要度順に非線形）。
+  // easeOutBackで終点を行き過ぎて戻る。汎用ease-in-outフェードは使わない。
+  var enterStart = -1e9;
+  function beginEntrance() {
+    if (reduced.matches) { enterStart = -1e9; return; }
+    enterStart = performance.now();
+    ensureLoop();
+  }
+  function easeOutBack(p) {
+    var c1 = 1.9, c3 = c1 + 1, q = p - 1;
+    return 1 + c3 * q * q * q + c1 * q * q;
+  }
+  var ENTER_DELAY = [0, 90, 175, 245]; // |rel| 0..3 の遅れ(ms)
+  function enterF(i, now) {
+    if (reduced.matches) return 1;
+    var d = Math.abs(wrapRel(i - selected));
+    var p = (now - enterStart - ENTER_DELAY[Math.min(d, 3)]) / 620;
+    if (p >= 1) return 1;
+    if (p <= 0) return 0;
+    return easeOutBack(p);
+  }
+  // ホバー反応: 対象パネルだけ浮いて手前に傾く。量はフレームごとに
+  // 滑らかに追従させる（中断しても速度が途切れない）。
+  var hoverIndex = -1, hoverAmt = [0, 0, 0, 0, 0, 0];
   function wrapRel(d) {
     var n = items.length;
     d = ((d % n) + n) % n;
@@ -237,9 +268,26 @@
     var now = performance.now();
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
-      var bob = -floatH(i, now) * 0.55; // --u 単位の上下オフセット
-      item.style.transform = 'translate(-50%,-50%) translateY(calc(var(--u) * ' + bob.toFixed(3) + ')) rotateY(' + (rel * STEP).toFixed(3) + 'deg) translateZ(calc(var(--u) * ' + RADIUS + ')) rotateY(' + (rel * STEP * 0.25).toFixed(3) + 'deg)';
-      item.style.opacity = a >= 2.6 ? '0' : a > 2 ? String(1 - (a - 2) / 0.6 * 0.5) : a > 1 ? String(1 - (a - 1) * 0.45) : '1';
+      var fh = floatH(i, now);
+      var bob = -fh * 1.7; // --u 単位。目に見える振幅で浮遊する
+      var sway = reduced.matches || !powerOn ? 0 :
+        Math.sin(now / 1000 * (Math.PI * 2 / 5.2) + i * 0.85) * (a < 0.5 ? 1.5 : 0.8);
+      var ef = enterF(i, now);
+      var enterY = (1 - ef) * 15; // 下から立ち上がる（行き過ぎて戻る）
+      var enterScale = 0.8 + 0.2 * ef;
+      var hTarget = (!reduced.matches && powerOn && i === hoverIndex) ? 1 : 0;
+      hoverAmt[i] += (hTarget - hoverAmt[i]) * 0.16;
+      var hov = hoverAmt[i];
+      item.style.transform = 'translate(-50%,-50%)' +
+        ' translateY(calc(var(--u) * ' + (bob + enterY - hov * 2.4).toFixed(3) + '))' +
+        ' rotateZ(' + sway.toFixed(3) + 'deg)' +
+        ' rotateY(' + (rel * STEP).toFixed(3) + 'deg)' +
+        ' translateZ(calc(var(--u) * ' + (RADIUS + hov * 5).toFixed(3) + '))' +
+        ' rotateY(' + (rel * STEP * 0.25 - rel * STEP * 0.2 * hov).toFixed(3) + 'deg)' +
+        ' rotateX(' + (-5 * hov + (1 - ef) * -14).toFixed(3) + 'deg)' +
+        ' scale(' + (enterScale * (1 + hov * 0.05)).toFixed(4) + ')';
+      var baseOp = a >= 2.6 ? 0 : a > 2 ? 1 - (a - 2) / 0.6 * 0.5 : a > 1 ? 1 - (a - 1) * 0.45 : 1;
+      item.style.opacity = String(baseOp * Math.min(1, Math.max(0, ef * 1.5)));
       item.style.filter = a > 0.02 ? 'brightness(' + (1 - Math.min(a, 2) * 0.16).toFixed(3) + ')' : '';
       item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
       var isSel = i === selected;
@@ -253,9 +301,9 @@
       // 影を選択中パネルの高さに同期（切替時は滑らかに追従）
       shadowH += (floatH(selected, now) - shadowH) * 0.08;
       var h = shadowH;
-      standEl.style.transform = 'scale(' + (1 - h * 0.055).toFixed(4) + ')';
-      standEl.style.opacity = (0.94 - h * 0.20).toFixed(3);
-      standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.38).toFixed(3) + '))';
+      standEl.style.transform = 'scale(' + (1 - h * 0.12).toFixed(4) + ')';
+      standEl.style.opacity = (0.94 - h * 0.36).toFixed(3);
+      standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.85).toFixed(3) + '))';
     }
   }
   // 浮遊中（電源ON・reduced-motionでない）は常時ループ、
@@ -270,7 +318,7 @@
     var dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
     // バネ積分: stiffness/damping で行き過ぎて収まる
-    var stiffness = 90, damping = 16;
+    var stiffness = 150, damping = 13; // 減衰比約0.53: 行き過ぎて戻る
     var accel = (targetPos - pos) * stiffness - velocity * damping;
     velocity += accel * dt;
     pos += velocity * dt;
@@ -289,7 +337,7 @@
     var next = ((i % n) + n) % n;
     var delta = wrapRel(next - selected);
     targetPos += delta;
-    if (delta !== 0) soundMove(delta);
+    if (delta !== 0) { soundMove(delta); velocity += delta * 1.1; }
     selected = next;
     if (reduced.matches) {
       pos = targetPos; velocity = 0; render();
@@ -322,6 +370,8 @@
       else soundDecide();
     });
     item.addEventListener('focus', function () { select(i); });
+    item.addEventListener('pointerenter', function () { hoverIndex = i; ensureLoop(); });
+    item.addEventListener('pointerleave', function () { if (hoverIndex === i) hoverIndex = -1; });
   });
   var start = document.querySelector('.start');
   if (start) {
