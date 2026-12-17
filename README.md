@@ -34,7 +34,7 @@ Custom Domain（tatudragon.mct-official.com）は Cloudflare ダッシュボー�
 ```
 public/
   index.html        ページ本体（1枚だけ。パネル・リモコン・起動画面のDOM）
-  _headers          CSP 等のセキュリティヘッダ（/assets/* は1日キャッシュ）
+  _headers          CSP 等のセキュリティヘッダ（HTML・アセットとも再検証必須）
   assets/
     styles.css      シーン全体の描画（一点透視・質感・起動ムービーのアニメーション）
     main.js         カルーセルとリモコン操作
@@ -66,7 +66,7 @@ wrangler に渡すだけです。トークンをファイルやログに書き�
 npx wrangler deploy
 ```
 
-注意: `/assets/*` は1日キャッシュされるため、アセット（CSS / JS / ロゴ）を
+注意: アセットは再検証必須にしたが、念のためアセット（CSS / JS / ロゴ）を
 変えたら `public/index.html` 内のバージョンクエリ（`?v=...`）を必ず上げてから
 デプロイすること。上げ忘れると古いCSS/JSが新しいHTMLと組み合わさります。
 
