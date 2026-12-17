@@ -8,6 +8,52 @@
   applyMotionPreference();
   document.documentElement.classList.add('js');
 
+  // 起動ムービー: CSSアニメーション（約5.2秒）が本体。ここでは
+  // クリック/キー/タップでの即スキップ、メモリカウント、
+  // 同一セッション内省略の記録、終了後の後片付けだけを行う。
+  // 再生しない条件（同一セッション・reduced-motion）は boot.js が
+  // 描画前に html.boot-off を付けて決めている。
+  var boot = document.getElementById('boot');
+  if (boot && !document.documentElement.classList.contains('boot-off')) {
+    var bootDone = false, bootTimer = null, memTimer = null, memDelay = null;
+    var mem = boot.querySelector('.boot-mem');
+    if (mem) {
+      mem.textContent = '0';
+      memDelay = setTimeout(function () {
+        var t0 = performance.now();
+        memTimer = setInterval(function () {
+          var p = Math.min((performance.now() - t0) / 800, 1);
+          mem.textContent = String(Math.round(32768 * p));
+          if (p >= 1) { clearInterval(memTimer); memTimer = null; }
+        }, 30);
+      }, 1150);
+    }
+    function finishBoot(skip) {
+      if (bootDone) return;
+      bootDone = true;
+      try { sessionStorage.setItem('tatudragon-booted', '1'); } catch (e) {}
+      document.removeEventListener('pointerdown', skipBoot, true);
+      document.removeEventListener('keydown', skipBoot, true);
+      if (bootTimer) clearTimeout(bootTimer);
+      if (memDelay) clearTimeout(memDelay);
+      if (memTimer) clearInterval(memTimer);
+      if (skip) boot.classList.add('boot-skip');
+      setTimeout(function () { boot.remove(); }, skip ? 350 : 50);
+    }
+    function skipBoot(e) {
+      if (e.type === 'keydown' &&
+          (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      finishBoot(true);
+    }
+    document.addEventListener('pointerdown', skipBoot, true);
+    document.addEventListener('keydown', skipBoot, true);
+    bootTimer = setTimeout(function () { finishBoot(false); }, 5350);
+  } else if (boot) {
+    boot.remove();
+  }
+
   // カルーセル: 一点透視の3Dシーン。パネルは円弧上に
   // rotateY(θ) translateZ(R) で並び（θ=40deg刻み、R=60u）、向きは
   // 追加の rotateY(+0.25θ) で正味 +1.25θ にする。左右パネルは
