@@ -54,14 +54,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   --u:min(1.5vw,1.15svh);
   /* 一点透視: シーン全体で1つの消失点（中央パネルの中心高さ）。
      メニューリングもリモコン面も同じ perspective を共有する。 */
-  perspective:calc(var(--u)*150);perspective-origin:50% 28.5%;
+  perspective:calc(var(--u)*150);perspective-origin:50% 32%;
   background:
     radial-gradient(120% 55% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%),
-    linear-gradient(180deg,#f2efe9 0%,#e7e3da 46%,#d9d2c4 57.5%,#c9bda6 58%,#b3a284 78%,#9a8a6e 100%);
+    linear-gradient(180deg,#f2efe9 0%,#e7e3da 52%,#d9d2c4 64.8%,#c9bda6 65.5%,#b3a284 82%,#9a8a6e 100%);
   box-shadow:inset 0 calc(var(--u)*-18) calc(var(--u)*24) rgba(60,48,28,.18);
 }
 .start::after{ /* 床の照り返しと接地影のぼかし */
-  content:"";position:absolute;left:6%;right:6%;top:55%;height:44%;pointer-events:none;
+  content:"";position:absolute;left:6%;right:6%;top:62%;height:37%;pointer-events:none;
   background:radial-gradient(55% 42% at 50% 30%,rgba(70,58,36,.28),rgba(70,58,36,0) 70%);
 }
 .shape,.stand,.remote-shape{position:absolute;stroke-linejoin:round;stroke-linecap:round}
@@ -71,7 +71,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
    rotateX で上奥へ傾く（上の方が奥、下の方が手前の傾いた輪）。
    水平辺はすべて中央の消失点へ収束する。 */
 .carousel{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d}
-.ring{position:absolute;left:50%;top:28.5%;width:0;height:0;transform-style:preserve-3d;
+.ring{position:absolute;left:50%;top:32%;width:0;height:0;transform-style:preserve-3d;
   /* JS無効時の初期姿勢。translateY は傾きで中央パネルが上がる分の補正
      （R=calc(var(--u)*60), tilt=4deg → 60*sin4°≒calc(var(--u)*4.2)）、translateZ(-R) で
      中央パネルを画面面（z=0）に戻す */
@@ -99,7 +99,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   display:grid;place-items:center;
   background:radial-gradient(90% 90% at 50% 38%,#2e2e34,#101012 78%);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.9)}
-.panel-icon{width:58%;height:58%;display:block;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1.6) rgba(0,0,0,.55))}
+.panel-icon{width:58%;height:58%;display:block;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1.6) rgba(0,0,0,.55));
+  transition:transform 420ms var(--spring)}
+@media (hover:hover) and (pointer:fine){
+  .panel:hover .panel-icon{transform:scale(1.1) translateY(calc(var(--u)*-.6))}
+}
+.panel:focus-visible .panel-icon{transform:scale(1.1) translateY(calc(var(--u)*-.6))}
 .panel-logo{width:74%;height:74%;object-fit:contain}
 /* Crewmateの実ロゴは黒いワードマーク（透過）なので、白い角丸の下地を敷く */
 .crewmate-logo{width:88%;height:auto;padding:calc(var(--u)*2.2) calc(var(--u)*2.6);
@@ -119,28 +124,27 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
   box-shadow:0 0 calc(var(--u)*1.4) rgba(76,239,255,.9)}
 /* パネルの落ち影: 横長楕円は台座ではなく、メニューの影。
    ぼかした暗い楕円として床に落とす（金属表現・斜線はなし）。 */
-.stand{left:calc(50% - min(44vw,var(--u)*36));top:49%;width:min(88vw,calc(var(--u)*72));height:9.5%;z-index:1;fill:rgba(28,23,14,.62);stroke:none;
+.stand{left:calc(50% - min(44vw,var(--u)*36));top:55.5%;width:min(88vw,calc(var(--u)*72));height:9.5%;z-index:1;fill:rgba(28,23,14,.62);stroke:none;
   filter:blur(calc(var(--u)*.9));transform-origin:50% 50%;will-change:transform,opacity}
 .stand path{display:none}
 /* モニターの下ベゼル: 背景の壁/床の色の切り替わり（58%付近）を
    モニターの縁にする。ベゼルより上が画面内（メニューと影）、
    下が画面外（机）で、リモコンはベゼルの手前に置かれている。
    中央はリモコンに隠れるため、TEXROOTロゴは左、電源LEDは右。 */
-.bezel{position:absolute;left:0;right:0;top:55.6%;height:calc(var(--u)*4.2);z-index:1;
+.bezel{position:absolute;left:0;right:0;top:63%;height:calc(var(--u)*4.2);z-index:1;
   display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*3.5);
   background:linear-gradient(180deg,#3d3d44,#1c1c20 16%,#121215 68%,#26262c);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 calc(var(--u)*-.5) calc(var(--u)*.8) rgba(0,0,0,.7),
     0 calc(var(--u)*1.2) calc(var(--u)*2.6) rgba(40,32,18,.45)}
 .bezel::before{ /* 画面の左右・上の縁。画面内と画面外の読みを揃える */
-  content:"";position:absolute;left:0;right:0;bottom:100%;height:55.6svh;pointer-events:none;
-  border-left:calc(var(--u)*1.4) solid #17171b;border-right:calc(var(--u)*1.4) solid #17171b;
-  border-top:calc(var(--u)*1.4) solid #1e1e23;
+  content:"";position:absolute;left:0;right:0;bottom:100%;height:63svh;pointer-events:none;
+  border-left:calc(var(--u)*.8) solid #17171b;border-right:calc(var(--u)*.8) solid #17171b;
+  border-top:calc(var(--u)*.8) solid #1e1e23;
   box-shadow:inset calc(var(--u)*.6) 0 calc(var(--u)*1.2) rgba(0,0,0,.28),
     inset calc(var(--u)*-.6) 0 calc(var(--u)*1.2) rgba(0,0,0,.28),
     inset 0 calc(var(--u)*.8) calc(var(--u)*1.6) rgba(0,0,0,.30)}
 .bezel-logo{font-weight:800;font-size:calc(var(--u)*2);line-height:1;letter-spacing:.38em;
   color:#e8e8ea;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap}
-.bezel-logo span{color:#f08a24} /* TEXROOTのアクセント色 #c25e00 を黒地で読める濃さに */
 .bezel-led{width:calc(var(--u)*1);height:calc(var(--u)*1);border-radius:50%;flex:none;
   background:radial-gradient(circle at 35% 35%,#d8fbff,var(--accent) 55%,#0a7d8f);
   box-shadow:0 0 calc(var(--u)*1.2) rgba(76,239,255,.85);
@@ -148,13 +152,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 /* 電源OFF: 画面内は真っ暗で、ガラスの斜め反射だけが残る。
    ベゼルとLED（待機色の橙）は見えたまま。リモコンは手前なので覆わない */
 .screen-off{position:absolute;z-index:3;pointer-events:none;opacity:0;
-  left:calc(var(--u)*1.4);right:calc(var(--u)*1.4);top:calc(var(--u)*1.4);
-  height:calc(55.6% - var(--u)*1.4);
+  left:calc(var(--u)*.8);right:calc(var(--u)*.8);top:calc(var(--u)*.8);
+  height:calc(63% - var(--u)*.8);
   background:
     linear-gradient(112deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 30%,rgba(255,255,255,0) 48%),
     radial-gradient(95% 80% at 50% 40%,#101114 0%,#060607 58%,#000 100%);
   transition:opacity .3s ease}
-.power-hint{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;
+.power-hint{position:absolute;left:0;right:0;top:52%;margin:0;text-align:center;
   font-weight:800;font-size:calc(var(--u)*3);letter-spacing:.3em;text-indent:.3em;
   color:rgba(232,232,234,.75);text-shadow:0 0 calc(var(--u)*2) rgba(76,239,255,.35);
   animation:power-hint-pulse 2.2s ease-in-out infinite}
@@ -412,7 +416,8 @@ main{display:block}
     .stamp-band{margin-right:0}
 }
 @media (prefers-reduced-motion:reduce){
-  .rbtn,.rbtn:hover,.rbtn:active,.panel{transition:none}
+  .rbtn,.rbtn:hover,.rbtn:active,.panel,.panel-icon{transition:none}
+  .panel:hover .panel-icon,.panel:focus-visible .panel-icon{transform:none}
   .power-hint,.start.power-off .power{animation:none}
   .screen-off,.carousel,.stand{transition:none}
   .work-img,.work-img:hover,.work-img:active{transform:none;transition:none}
@@ -460,7 +465,6 @@ main{display:block}
   box-shadow:0 0 calc(var(--u)*1.6) rgba(76,239,255,.9)}}
 .boot-logo{margin:0;font-family:var(--font);font-weight:800;letter-spacing:.38em;
   color:#e8e8ea;white-space:nowrap}
-.boot-logo span{color:#f08a24} /* TEXROOTのアクセント色を黒地用に明るく */
 .boot-bios{position:absolute;left:8%;top:9%;right:8%;
   font-size:clamp(11px,calc(var(--u)*2.1),17px);line-height:1.9;
   animation:boot-bios-out .35s ease 2.85s forwards}
