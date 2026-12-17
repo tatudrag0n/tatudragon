@@ -203,13 +203,12 @@
     powerBtn.addEventListener('click', function () { setPower(!powerOn); });
   }
 
-  // カルーセル: 一点透視の3Dシーン。パネルは円弧上に
-  // rotateY(θ) translateZ(R) で並び（θ=40deg刻み、R=60u）、向きは
-  // 追加の rotateY(+0.25θ) で正味 +1.25θ にする。左右パネルは
-  // 中央側の辺が手前に来て高く、外側の辺が奥へ逃げて低くなる
-  // （スケッチの左右の形。以前の正味 -1.75θ とは向きが逆で、
-  // 名前が読める幅になるよう角度の大きさは50degに抑えた）。
-  // 上下辺は中央の消失点へ収束する。
+  // カルーセル: 一点透視の3Dシーン。6枚のパネルが真円リングに
+  // rotateY(θ) translateZ(R) で並び（θ=60deg刻み、R=50u）、
+  // パネルは外向き（向き=θ）。後ろ側（±120deg・180deg）に回った
+  // パネルは背面レイヤーが見える（表裏2レイヤー＋
+  // backface-visibility）。重なりは preserve-3d の奥行きで決まり、
+  // 手前のパネルが奥の背面を隠す。上下辺は中央の消失点へ収束する。
   // リング全体が rotateX(4deg) で上奥へ傾く。消失点は .start の
   // perspective-origin（中央パネルの中心）で、リモコン面と共有する。
   // 選択切替は角度 pos をバネで動かし、各パネルの位置は角度から
@@ -217,7 +216,7 @@
   var items = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   var numBtns = Array.prototype.slice.call(document.querySelectorAll('[data-select]'));
   var decide = document.getElementById('decide');
-  var STEP = 40, RADIUS = 60, TILT = 4;
+  var STEP = 60, RADIUS = 50, TILT = 4;
   var selected = 0;
   var pos = 0, targetPos = 0, velocity = 0, animating = false, lastTime = 0;
   var standEl = document.querySelector('.stand');
@@ -280,12 +279,16 @@
         ' rotateZ(' + sway.toFixed(3) + 'deg)' +
         ' rotateY(' + (rel * STEP).toFixed(3) + 'deg)' +
         ' translateZ(calc(var(--u) * ' + (RADIUS + hov * 5).toFixed(3) + '))' +
-        ' rotateY(' + (rel * STEP * 0.25 - rel * STEP * 0.2 * hov).toFixed(3) + 'deg)' +
+        ' rotateY(' + (-rel * STEP * 0.25 * hov).toFixed(3) + 'deg)' +
         ' rotateX(' + (-5 * hov + (1 - ef) * -14).toFixed(3) + 'deg)' +
         ' scale(' + (enterScale * (1 + hov * 0.05)).toFixed(4) + ')';
-      var baseOp = a >= 2.6 ? 0 : a > 2 ? 1 - (a - 2) / 0.6 * 0.5 : a > 1 ? 1 - (a - 1) * 0.45 : 1;
-      item.style.opacity = String(baseOp * Math.min(1, Math.max(0, ef * 1.5)));
-      item.style.filter = a > 0.02 ? 'brightness(' + (1 - Math.min(a, 2) * 0.16).toFixed(3) + ')' : '';
+      // 全6枚を常時描画する（後ろ側は背面が見える）。明るさと
+      // 入場の不透明度はレイヤー側のCSS変数へ渡す。.panel 自体に
+      // opacity/filter を付けると preserve-3d が潰れて裏面が壊れる
+      item.style.setProperty('--pop',
+        String(Math.min(1, Math.max(0, ef * 1.5)).toFixed(3)));
+      item.style.setProperty('--bright',
+        (1 - Math.min(a, 3) * 0.15).toFixed(3));
       item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
       var isSel = i === selected;
       item.classList.toggle('is-selected', isSel);
