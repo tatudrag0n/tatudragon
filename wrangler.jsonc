@@ -4,6 +4,8 @@
   // (書くと既存の付け替えを上書きする恐れがある)。
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tatudragon",
+  "preview_urls": false,
+  "workers_dev": false,
   "compatibility_date": "2026-09-11",
   "assets": {
     "directory": "./public"
