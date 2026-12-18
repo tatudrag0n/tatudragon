@@ -220,31 +220,35 @@
   var selected = 0;
   var pos = 0, targetPos = 0, velocity = 0, animating = false, lastTime = 0;
   var standEl = document.querySelector('.stand');
-  var shadowH = 0;
-  // 浮遊モーション: パネルがゆっくり上下に揺れ、影は選択中パネルの
-  // 高さに同期して大きさ・濃さ・ぼけが変わる（高いほど小さく薄くぼける）。
+  // 浮遊モーション: 静かに滑らかに。振幅0.7u・周期6.2秒
+  // （最大速度0.71u/秒。旧: 1.7u・3.8秒で2.81u/秒あり、7枚が
+  // 位相差0.85radで波打ってやかましかった）。影は中央パネルの
+  // 高さに遅れなく同期する（高いほど小さく薄くぼける）。
   // 回転バネとは独立した縦方向のオフセットなので競合しない。
+  var FLOAT_AMP = 0.7, FLOAT_PERIOD = 6.2, FLOAT_PHASE = 0.5;
   function floatH(i, now) {
     if (!powerOn) return 0;
-    return Math.sin(now / 1000 * (Math.PI * 2 / 3.8) + i * 0.85);
+    return Math.sin(now / 1000 * (Math.PI * 2 / FLOAT_PERIOD) + i * FLOAT_PHASE);
   }
-  // 入場モーション: メニュー表示時にパネルが下からスプリングで
-  // 立ち上がる。中央（主役）が先、左右は非一様な遅れで追う
+  // 入場モーション: メニュー表示時にパネルが下から立ち上がる。
+  // 中央（主役）が先、左右は非一様な遅れで追う
   // （choreograph: 一様stagger禁止、遅れは重要度順に非線形）。
-  // easeOutBackで終点を行き過ぎて戻る。汎用ease-in-outフェードは使わない。
-  var enterStart = -1e9;
+  // easeOutBackの行き過ぎは3.7%まで抑える（旧c1=1.9は12.1%で跳ねた）。
+  // 汎用ease-in-outフェードは使わない。
+  var enterStart = -1e9, enterCenter = 0;
   function beginEntrance() {
     enterStart = performance.now();
+    enterCenter = selected; // 入場中に選択が変わっても遅れが跳ばない
     ensureLoop();
   }
   function easeOutBack(p) {
-    var c1 = 1.9, c3 = c1 + 1, q = p - 1;
+    var c1 = 1.0, c3 = c1 + 1, q = p - 1;
     return 1 + c3 * q * q * q + c1 * q * q;
   }
   var ENTER_DELAY = [0, 90, 175, 245]; // |rel| 0..3 の遅れ(ms)
   function enterF(i, now) {
-    var d = Math.abs(wrapRel(i - selected));
-    var p = (now - enterStart - ENTER_DELAY[Math.min(d, 3)]) / 620;
+    var d = Math.abs(wrapRel(i - enterCenter));
+    var p = (now - enterStart - ENTER_DELAY[Math.min(d, 3)]) / 680;
     if (p >= 1) return 1;
     if (p <= 0) return 0;
     return easeOutBack(p);
@@ -258,30 +262,48 @@
     if (d > n / 2) d -= n;
     return d;
   }
-  function render() {
-    var now = performance.now();
+  // dt秒ぶんの指数追従係数（フレームレートに依存しない滑らかさ）
+  function followK(dt, rate) { return dt > 0 ? 1 - Math.exp(-dt * rate) : 0; }
+  var liftAmt = 0; // 切替時の浮き上がり量（滑らかに追従させる）
+  function render(now, dt) {
+    if (now === undefined) now = performance.now();
+    if (dt === undefined) dt = 0;
+    // 影用: 中央に近いパネルの浮遊高さを重み付きで混ぜる。
+    // 選択が変わっても値が跳ばず、静止時は中央パネルと完全一致する
+    var shadowFH = 0, shadowW = 0, centerLift = 0;
+    // 浮き上がりは目標値へ指数追従（回転速度の立ち上がりで跳ばない）
+    liftAmt += (Math.min(Math.abs(velocity) * 0.12, 0.4) - liftAmt) * followK(dt, 8);
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
       var fh = floatH(i, now);
-      // 切替中は回転速度に応じてパネルが浮き上がる（影も連動する）
-      var lift = Math.min(Math.abs(velocity) * 1.1, 1.8) * (a < 0.6 ? 1 : 0.45);
-      var bob = -fh * 1.7 - lift; // --u 単位。目に見える振幅で浮遊する
+      // 切替中は回転速度に応じて少しだけ浮き上がる（影も連動する）。
+      // 重みは a の連続関数にする（旧: a<0.6 の閾値で係数が
+      // 1→0.45 に跳び、1フレームで位置が飛んでいた）
+      var liftW = Math.max(0.3, 1 - a * 0.45);
+      var lift = liftAmt * liftW;
+      var bob = -fh * FLOAT_AMP - lift; // --u 単位
+      var w = Math.max(0, 1 - a);
+      shadowFH += fh * w; shadowW += w;
+      if (w > 0) centerLift = Math.max(centerLift, lift * w);
+      // 揺れ(rotateZ)も振幅を a の連続関数にする
+      // （旧: a<0.5 の閾値で1.5deg↔0.8degが跳んでいた）
       var sway = !powerOn ? 0 :
-        Math.sin(now / 1000 * (Math.PI * 2 / 5.2) + i * 0.85) * (a < 0.5 ? 1.5 : 0.8);
+        Math.sin(now / 1000 * (Math.PI * 2 / 8.5) + i * FLOAT_PHASE) *
+        (0.4 / (1 + a * 0.7));
       var ef = enterF(i, now);
-      var enterY = (1 - ef) * 15; // 下から立ち上がる（行き過ぎて戻る）
-      var enterScale = 0.8 + 0.2 * ef;
+      var enterY = (1 - ef) * 11; // 下から立ち上がる（行き過ぎは控えめ）
+      var enterScale = 0.86 + 0.14 * ef;
       var hTarget = (powerOn && i === hoverIndex) ? 1 : 0;
-      hoverAmt[i] += (hTarget - hoverAmt[i]) * 0.16;
+      hoverAmt[i] += (hTarget - hoverAmt[i]) * followK(dt, 9);
       var hov = hoverAmt[i];
       item.style.transform = 'translate(-50%,-50%)' +
-        ' translateY(calc(var(--u) * ' + (bob + enterY - hov * 2.4).toFixed(3) + '))' +
+        ' translateY(calc(var(--u) * ' + (bob + enterY - hov * 1.2).toFixed(3) + '))' +
         ' rotateZ(' + sway.toFixed(3) + 'deg)' +
         ' rotateY(' + (rel * STEP).toFixed(3) + 'deg)' +
-        ' translateZ(calc(var(--u) * ' + (RADIUS + hov * 5).toFixed(3) + '))' +
+        ' translateZ(calc(var(--u) * ' + (RADIUS + hov * 2.5).toFixed(3) + '))' +
         ' rotateY(' + (-rel * STEP * 0.25 * hov).toFixed(3) + 'deg)' +
-        ' rotateX(' + (-5 * hov + (1 - ef) * -14).toFixed(3) + 'deg)' +
-        ' scale(' + (enterScale * (1 + hov * 0.05)).toFixed(4) + ')';
+        ' rotateX(' + (-2.5 * hov + (1 - ef) * -8).toFixed(3) + 'deg)' +
+        ' scale(' + (enterScale * (1 + hov * 0.025)).toFixed(4) + ')';
       // 全7枚を常時描画する（後ろ側は背面が見える）。明るさと
       // 入場の不透明度はレイヤー側のCSS変数へ渡す。.panel 自体に
       // opacity/filter を付けると preserve-3d が潰れて裏面が壊れる
@@ -298,13 +320,12 @@
       btn.classList.toggle('is-current', i === selected);
     });
     if (standEl) {
-      // 影を選択中パネルの高さに同期（切替時は滑らかに追従）
-      shadowH += (floatH(selected, now) - shadowH) * 0.14;
-      // 切替の浮き上がりにも同期（速く回るほど影が小さく薄くぼける）
-      var h = shadowH + Math.min(Math.abs(velocity) * 0.45, 0.8);
-      standEl.style.transform = 'scale(' + (1 - h * 0.12).toFixed(4) + ')';
-      standEl.style.opacity = Math.min(1, Math.max(0.15, 0.94 - h * 0.36)).toFixed(3);
-      standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.85).toFixed(3) + '))';
+      // 影は中央パネルの高さに遅れなく同期する（旧: 0.14/フレームの
+      // 追従で遅れ、濃さ0.58〜1.0・ぼけ0.05〜1.75uと振れ幅も大きかった）
+      var h = (shadowW > 0 ? shadowFH / shadowW : 0) + centerLift;
+      standEl.style.transform = 'scale(' + (1 - h * 0.05).toFixed(4) + ')';
+      standEl.style.opacity = Math.min(1, Math.max(0.6, 0.9 - h * 0.15)).toFixed(3);
+      standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.3).toFixed(3) + '))';
     }
   }
   // 浮遊中（電源ON）は常時ループ、電源OFFではバネが収まったら止める
@@ -317,17 +338,24 @@
   function tick(now) {
     var dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
-    // バネ積分: stiffness/damping で行き過ぎて収まる
-    var stiffness = 105, damping = 10.5; // 減衰比約0.51: 行き過ぎて戻る。収束まで約0.8秒で目に見える長さ
-    var accel = (targetPos - pos) * stiffness - velocity * damping;
-    velocity += accel * dt;
-    pos += velocity * dt;
+    // バネ積分: stiffness72/damping14.0（減衰比0.83）。
+    // 1ステップ切替で行き過ぎ約0.4deg・収束約0.63秒・最高速度約182deg/秒
+    // （旧: stiffness105/damping10.5で行き過ぎ約7deg・最高約297deg/秒）。
+    // フレーム落ちでも跳ばないよう、積分は最大1/240秒刻みに割る
+    var stiffness = 72, damping = 14.0;
+    var steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+    var sdt = dt / steps;
+    for (var s = 0; s < steps; s++) {
+      var accel = (targetPos - pos) * stiffness - velocity * damping;
+      velocity += accel * sdt;
+      pos += velocity * sdt;
+    }
     if (Math.abs(targetPos - pos) < 0.0005 && Math.abs(velocity) < 0.0005) {
       pos = targetPos; velocity = 0;
-      render();
+      render(now, dt);
       if (!powerOn) { animating = false; return; }
     } else {
-      render();
+      render(now, dt);
     }
     requestAnimationFrame(tick);
   }
@@ -337,7 +365,8 @@
     var next = ((i % n) + n) % n;
     var delta = wrapRel(next - selected);
     targetPos += delta;
-    if (delta !== 0) { soundMove(delta); velocity += delta * 1.1; }
+    // 初速キックは付けない（速度が不連続に跳ぶため。バネだけで滑らかに加速する）
+    if (delta !== 0) soundMove(delta);
     selected = next;
     render();
     ensureLoop();
