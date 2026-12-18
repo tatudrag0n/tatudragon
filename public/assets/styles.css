@@ -35,6 +35,8 @@ body{
   line-height:1.75;
 }
 a{color:inherit}
+/* タップ操作の遅延（ダブルタップズーム待ち）を無くし、触れた瞬間に反応させる */
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 .skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);padding:.5em 1em;z-index:10}
 .skip:focus{left:0}
