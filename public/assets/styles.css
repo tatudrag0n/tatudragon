@@ -351,7 +351,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
 .dm-reserve:hover,.dm-reserve:focus-visible{transform:translateY(calc(var(--u)*-.3))}
 .dm-reserve:active{transform:translateY(calc(var(--u)*.45)) scale(.99);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 calc(var(--u)*.18) 0 #4d0803,0 calc(var(--u)*.6) calc(var(--u)*1) rgba(0,0,0,.5)}
-.dm-glass{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+/* mix-blend-modeは使わない（画面全体のブレンド合成が毎フレーム
+   走りスマホで重い。白の半透明グラデーションで見た目はほぼ同じ） */
+.dm-glass{position:absolute;inset:0;pointer-events:none;
   background:
     linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 9%),
     linear-gradient(112deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 24%,rgba(255,255,255,0) 40%,
@@ -395,10 +397,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline
     inset 0 calc(var(--u)*-.3) calc(var(--u)*.6) rgba(255,255,255,.18),
     0 calc(var(--u)*.14) 0 #3d0602,
     0 calc(var(--u)*.5) calc(var(--u)*.9) rgba(0,0,0,.55)}
-.start.power-off .dm-power{animation:power-pulse 1.8s ease-in-out infinite}
-@keyframes power-pulse{
-  0%,100%{box-shadow:0 0 0 calc(var(--u)*.42) #0b0b0e,0 0 0 calc(var(--u)*.54) rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.5),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.7),0 calc(var(--u)*.5) 0 #3d0602,0 0 calc(var(--u)*.8) rgba(255,90,70,.35)}
-  50%{box-shadow:0 0 0 calc(var(--u)*.42) #0b0b0e,0 0 0 calc(var(--u)*.54) rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.65),inset 0 calc(var(--u)*-.55) calc(var(--u)*.9) rgba(70,4,0,.7),0 calc(var(--u)*.5) 0 #3d0602,0 0 calc(var(--u)*2.8) rgba(255,90,70,.95)}}
+/* 電源OFF中の脈動はbox-shadowのアニメーションにしない
+   （毎フレーム再描画になる）。後ろのグロー要素のopacityだけを
+   動かす。電源OFF中はこれと誘導表示以外ほぼ描画が止まる */
+.dm-power::after{content:"";position:absolute;inset:calc(var(--u)*-1.1);z-index:-1;
+  border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,90,70,.55) 0%,rgba(255,90,70,.18) 45%,rgba(255,90,70,0) 70%)}
+.start.power-off .dm-power::after{animation:power-pulse 1.8s ease-in-out infinite}
+@keyframes power-pulse{0%,100%{opacity:.25}50%{opacity:1}}
 /* 充電スタンド: 筐体下の台座と充電LED */
 .dm-stand{position:relative;margin:calc(var(--u)*.4) auto 0;width:56%;height:calc(var(--u)*3.4);
   border-radius:calc(var(--u)*.8) calc(var(--u)*.8) calc(var(--u)*1.6) calc(var(--u)*1.6);
