@@ -281,7 +281,7 @@
     // 選択が変わっても値が跳ばず、静止時は中央パネルと完全一致する
     var shadowFH = 0, shadowW = 0, centerLift = 0;
     // 浮き上がりは目標値へ指数追従（回転速度の立ち上がりで跳ばない）
-    liftAmt += (Math.min(Math.abs(velocity) * 0.12, 0.4) - liftAmt) * followK(dt, 8);
+    liftAmt += (Math.min(Math.abs(velocity) * 0.12, 0.4) - liftAmt) * followK(dt, 14);
     items.forEach(function (item, i) {
       var rel = wrapRel(i - pos), a = Math.abs(rel);
       var fh = floatH(i, now);
@@ -316,14 +316,14 @@
       // 全7枚を常時描画する（後ろ側は背面が見える）。明るさと
       // 入場の不透明度はレイヤー側のCSS変数へ渡す。.panel 自体に
       // opacity/filter を付けると preserve-3d が潰れて裏面が壊れる
-      // 明るさは0.01刻みに量子化し、変わったときだけ書く
-      // （回転中だけ更新され、浮遊中は書かない）
+      // 明るさは0.02刻みに量子化し、変わったときだけ書く
+      // （回転中もfilter無効化は約半分。浮遊中は書かない）
       var pop = Math.round(Math.min(1, Math.max(0, ef * 1.5)) * 100) / 100;
       if (pop !== lastPop[i]) {
         lastPop[i] = pop;
         item.style.setProperty('--pop', String(pop));
       }
-      var bright = Math.round((1 - Math.min(a, 3) * 0.15) * 100) / 100;
+      var bright = Math.round((1 - Math.min(a, 3) * 0.15) * 50) / 50;
       if (bright !== lastBright[i]) {
         lastBright[i] = bright;
         item.style.setProperty('--bright', String(bright));
@@ -367,11 +367,14 @@
   function tick(now) {
     var dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
-    // バネ積分: stiffness72/damping14.0（減衰比0.83）。
-    // 1ステップ切替で行き過ぎ約0.4deg・収束約0.63秒・最高速度約182deg/秒
-    // （旧: stiffness105/damping10.5で行き過ぎ約7deg・最高約297deg/秒）。
+    // バネ積分: stiffness150/damping21.0（減衰比0.86）。
+    // 滑らか化（72/14.0）は90%到達363msで立ち上がりが鈍く
+    // 「動きが重たい」と指摘されたため、減衰比を保ったまま強くした。
+    // 1ステップ切替で90%到達262ms・収束（0.5deg以内）約0.44秒・
+    // 行き過ぎ約0.3deg・最高速度約256deg/秒。やかましかった旧
+    // 105/10.5（減衰比0.51、行き過ぎ約8deg）には戻していない。
     // フレーム落ちでも跳ばないよう、積分は最大1/240秒刻みに割る
-    var stiffness = 72, damping = 14.0;
+    var stiffness = 150, damping = 21.0;
     var steps = Math.max(1, Math.ceil(dt / (1 / 240)));
     var sdt = dt / steps;
     for (var s = 0; s < steps; s++) {
@@ -397,27 +400,56 @@
     var next = ((i % n) + n) % n;
     var delta = wrapRel(next - selected);
     targetPos += delta;
-    // 初速キックは付けない（速度が不連続に跳ぶため。バネだけで滑らかに加速する）
-    if (delta !== 0) soundMove(delta);
     selected = next;
-    render();
+    // 初速キックは付けない（速度が不連続に跳ぶため。バネだけで滑らかに加速する）
+    // 同期render()もしない: 電源ON中はrAFループが常時回っており、
+    // 次フレームで積分＋描画される。入力直後の二重描画を避ける
     ensureLoop();
+    if (delta !== 0) soundMove(delta);
   }
   function go() {
     if (!powerOn || bootActive) return;
     var item = items[selected];
     if (item) { soundDecide(); window.open(item.href, '_blank', 'noopener'); }
   }
+  // 選択操作はclick（指を離した時）ではなくpointerdown（触れた瞬間）で
+  // 始める。タップの押下時間ぶん（数十〜百数十ms）回転開始が遅れ、
+  // 動きが重たく感じられるため。直後のclickは二重発火として捨てる。
+  // キーボード操作のclick（detail=0）はそのまま通す
+  function onPress(el, fn) {
+    var suppress = false;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      suppress = true;
+      fn();
+    });
+    el.addEventListener('click', function (e) {
+      if (suppress && e.detail > 0) { suppress = false; e.preventDefault(); return; }
+      suppress = false;
+      fn();
+    });
+  }
   numBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () { select(parseInt(btn.getAttribute('data-select'), 10)); });
+    onPress(btn, function () { select(parseInt(btn.getAttribute('data-select'), 10)); });
   });
   // デンモクの前後ボタン: 選択を1つずつ回す
   Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (btn) {
-    btn.addEventListener('click', function () { select(selected + parseInt(btn.getAttribute('data-step'), 10)); });
+    onPress(btn, function () { select(selected + parseInt(btn.getAttribute('data-step'), 10)); });
   });
   if (decide) decide.addEventListener('click', go);
   items.forEach(function (item, i) {
+    // 非選択パネルも触れた瞬間に回し始める（選択中パネルの遷移は
+    // 通常どおりclickで。pointerdownで選択した直後のclickは捨てる）
+    var suppressClick = false;
+    item.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (!powerOn || bootActive || i === selected) return;
+      suppressClick = true;
+      select(i);
+    });
     item.addEventListener('click', function (e) {
+      if (suppressClick && e.detail > 0) { suppressClick = false; e.preventDefault(); return; }
+      suppressClick = false;
       if (!powerOn || bootActive) { e.preventDefault(); return; }
       if (i !== selected) { e.preventDefault(); select(i); }
       else soundDecide();
