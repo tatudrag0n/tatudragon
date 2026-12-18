@@ -265,6 +265,15 @@
   // dt秒ぶんの指数追従係数（フレームレートに依存しない滑らかさ）
   function followK(dt, rate) { return dt > 0 ? 1 - Math.exp(-dt * rate) : 0; }
   var liftAmt = 0; // 切替時の浮き上がり量（滑らかに追従させる）
+  // 軽量化: --bright/--pop のCSS変数を毎フレーム書くと、表裏14
+  // レイヤーの filter:brightness() と opacity が無効化されて
+  // 全パネルが毎フレーム再描画される（スマホで重かった主因）。
+  // 値が実際に変わったときだけ書く。浮遊中は明るさも不透明度も
+  // 不変なので、定常時は transform だけの更新になる。
+  var lastBright = items.map(function () { return null; });
+  var lastPop = items.map(function () { return null; });
+  var lastPointer = items.map(function () { return null; });
+  var lastSelectedRendered = -1;
   function render(now, dt) {
     if (now === undefined) now = performance.now();
     if (dt === undefined) dt = 0;
@@ -307,25 +316,45 @@
       // 全7枚を常時描画する（後ろ側は背面が見える）。明るさと
       // 入場の不透明度はレイヤー側のCSS変数へ渡す。.panel 自体に
       // opacity/filter を付けると preserve-3d が潰れて裏面が壊れる
-      item.style.setProperty('--pop',
-        String(Math.min(1, Math.max(0, ef * 1.5)).toFixed(3)));
-      item.style.setProperty('--bright',
-        (1 - Math.min(a, 3) * 0.15).toFixed(3));
-      item.style.pointerEvents = a < 1.6 ? 'auto' : 'none';
-      var isSel = i === selected;
-      item.classList.toggle('is-selected', isSel);
-      item.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      // 明るさは0.01刻みに量子化し、変わったときだけ書く
+      // （回転中だけ更新され、浮遊中は書かない）
+      var pop = Math.round(Math.min(1, Math.max(0, ef * 1.5)) * 100) / 100;
+      if (pop !== lastPop[i]) {
+        lastPop[i] = pop;
+        item.style.setProperty('--pop', String(pop));
+      }
+      var bright = Math.round((1 - Math.min(a, 3) * 0.15) * 100) / 100;
+      if (bright !== lastBright[i]) {
+        lastBright[i] = bright;
+        item.style.setProperty('--bright', String(bright));
+      }
+      var pe = a < 1.6 ? 'auto' : 'none';
+      if (pe !== lastPointer[i]) {
+        lastPointer[i] = pe;
+        item.style.pointerEvents = pe;
+      }
     });
-    numBtns.forEach(function (btn, i) {
-      btn.classList.toggle('is-current', i === selected);
-    });
+    // 選択表示の付け替えは選択が変わったときだけ
+    if (selected !== lastSelectedRendered) {
+      lastSelectedRendered = selected;
+      items.forEach(function (item, i) {
+        var isSel = i === selected;
+        item.classList.toggle('is-selected', isSel);
+        item.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      });
+      numBtns.forEach(function (btn, i) {
+        btn.classList.toggle('is-current', i === selected);
+      });
+    }
     if (standEl) {
       // 影は中央パネルの高さに遅れなく同期する（旧: 0.14/フレームの
       // 追従で遅れ、濃さ0.58〜1.0・ぼけ0.05〜1.75uと振れ幅も大きかった）
       var h = (shadowW > 0 ? shadowFH / shadowW : 0) + centerLift;
+      // ぼけ(filter:blur)はCSSの固定値のまま。毎フレーム書き換えると
+      // 大きな楕円が毎フレーム再描画されるため、transform/opacity
+      // だけで表現する（ぼけ量の変化は見た目にほぼ出ない）
       standEl.style.transform = 'scale(' + (1 - h * 0.05).toFixed(4) + ')';
       standEl.style.opacity = Math.min(1, Math.max(0.6, 0.9 - h * 0.15)).toFixed(3);
-      standEl.style.filter = 'blur(calc(var(--u) * ' + (0.9 + h * 0.3).toFixed(3) + '))';
     }
   }
   // 浮遊中（電源ON）は常時ループ、電源OFFではバネが収まったら止める
@@ -350,11 +379,14 @@
       velocity += accel * sdt;
       pos += velocity * sdt;
     }
+    // 起動ムービー中（入場が始まるまで）はパネルがモニター画面に
+    // 隠れて見えないので描画を省く。入場開始（4.55秒）直前から再開
+    var bootCovered = bootActive && (now - bootStart < 4400);
     if (Math.abs(targetPos - pos) < 0.0005 && Math.abs(velocity) < 0.0005) {
       pos = targetPos; velocity = 0;
-      render(now, dt);
+      if (!bootCovered) render(now, dt);
       if (!powerOn) { animating = false; return; }
-    } else {
+    } else if (!bootCovered) {
       render(now, dt);
     }
     requestAnimationFrame(tick);
