@@ -2422,3 +2422,16 @@ body[data-state="on"] .ambient-light{opacity:.85}
   .reserve-jp{font-size:3.6em}
   .power-hint{top:-7em}
 }
+
+/* ===== スマホ縦画面: モニターの中身を満たす ===== */
+@media (max-aspect-ratio: 3/4){
+  .scene3d{transform:scale(1.32);top:45em}
+  .item-button-icon{width:6em;height:6em}
+  .item-button-icon:has(.logo-plate){width:10em}
+  .item-button-title{font-size:3em}
+  .item-button-number{font-size:1.6em}
+}
+@media (max-aspect-ratio: 3/4){
+  /* 縦が短い表示（ブラウザUIで高さが削れた時）でも予約ボタンまで収める */
+  .stage{font-size:min(1vw,.49dvh)}
+}
