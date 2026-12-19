@@ -2435,3 +2435,24 @@ body[data-state="on"] .ambient-light{opacity:.85}
   /* 縦が短い表示（ブラウザUIで高さが削れた時）でも予約ボタンまで収める */
   .stage{font-size:min(1vw,.49dvh)}
 }
+@media (max-aspect-ratio: 3/4) and (min-width: 521px){
+  /* タブレット縦（3/4に近い縦横比）では積み上げ高さが画面を超えるため基準を少し下げる */
+  .stage{font-size:min(1vw,.475dvh)}
+}
+
+/* ===== ワクワク演出: 紫の光の呼吸と選択パネルの光 ===== */
+@keyframes ambient-breathe{
+  0%,100%{opacity:.6}
+  50%{opacity:.92}
+}
+body[data-state="on"] .ambient-light{
+  animation:ambient-breathe 6s ease-in-out infinite;
+}
+.slot.selected .card-front{
+  box-shadow:
+    inset 0 0.13em 0.2em #ffffff80,
+    inset 0 -0.2em 0.5em #7c3aed30,
+    0 0 1.8em #a970ff70,
+    0 0 4.2em #a970ff30,
+    0 0 0 0.08em #d9c2ff90;
+}
