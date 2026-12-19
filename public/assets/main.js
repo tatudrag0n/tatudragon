@@ -22,7 +22,7 @@ const ITEMS = [
 
 const CONFIG = {
     // カルーセルの半径（em）
-    ringRadius: 23,
+    ringRadius: 27.5,
 
     // ばね定数
     springStiffness: 150,
@@ -31,10 +31,10 @@ const CONFIG = {
     springDamping: 21,
 
     // 浮遊範囲（em）
-    floatingHeight: 0.34,
+    floatingHeight: 0.5,
 
     // 浮遊速度
-    floatingSpeed: 1.0,
+    floatingSpeed: 1.15,
 
     // 起動時間（ミリ秒）
     bootDuration: 4200,
@@ -102,6 +102,8 @@ let targetAngle = 0;
 let angularVelocity = 0;
 
 let lastFrameTime = 0;
+let menuOpenedAt = -10; // メニュー登場演出の開始時刻（秒）
+let popAt = -10; // 選択パネルの跳ね演出の開始時刻（秒）
 let animationFrame = null;
 let bootAnimationFrame = null;
 
@@ -788,6 +790,7 @@ function selectItem(index, playSound = true) {
     }
 
     selectedIndex = index;
+    popAt = performance.now() / 1000;
 
     targetAngle -= difference * ANGLE_STEP;
 
@@ -921,7 +924,34 @@ function renderCarousel(timeSeconds) {
         const selectedLift =
             index === selectedIndex ? -0.24 : 0;
 
-        const floatY = floatingOffset + selectedLift;
+        // 回転中は速度に応じて少し浮き上がる（影も連動する）
+        const speedLift =
+            Math.min(Math.abs(angularVelocity) / 260, 1) *
+            0.55 * frontFactor;
+
+        // 登場演出: 中央から順に下から跳ね上がる
+        const distFromCenter = Math.min(
+            Math.abs(index - selectedIndex),
+            ITEM_COUNT - Math.abs(index - selectedIndex)
+        );
+        const entryT = clamp(
+            (timeSeconds - menuOpenedAt - distFromCenter * 0.09) / 0.55,
+            0, 1
+        );
+        const entryEase = 1 + 2.2 * Math.pow(entryT - 1, 3) +
+            1.2 * Math.pow(entryT - 1, 2); // easeOutBack（控えめ）
+        const entryY = (1 - entryEase) * 7;
+        const entryScale = 0.75 + 0.25 * entryEase;
+
+        // 選択した瞬間の跳ね
+        const popT = (timeSeconds - popAt) / 0.5;
+        const pop = (index === selectedIndex && popT >= 0 && popT < 1)
+            ? Math.sin(popT * Math.PI) * (1 - popT * 0.4)
+            : 0;
+
+        const floatY = floatingOffset + selectedLift -
+            speedLift + entryY - pop * 0.45;
+        const panelScale = entryScale * (1 + pop * 0.08);
 
         /*
             選択時にごく小さく姿勢を変える。
@@ -933,12 +963,14 @@ function renderCarousel(timeSeconds) {
 
         const tiltZ = reducedMotion.matches
             ? 0
-            : Math.cos(phase * 0.63) * 0.7;
+            : Math.cos(phase * 0.63) * 0.7 +
+              clamp(angularVelocity * -0.014, -4.5, 4.5) * frontFactor;
 
         entry.floating.style.transform =
             `translateY(${floatY}em) ` +
             `rotateX(${tiltX}deg) ` +
-            `rotateZ(${tiltZ}deg)`;
+            `rotateZ(${tiltZ}deg) ` +
+            `scale(${panelScale})`;
 
         /*
             浮遊するパネルに対して影は床に固定。
@@ -1133,6 +1165,7 @@ function completeBoot() {
     }
 
     state = "on";
+    menuOpenedAt = performance.now() / 1000;
 
     dom.bootScreen.hidden = true;
 
