@@ -11,8 +11,8 @@ const ITEMS = [
     { name: "Instagram", url: "https://www.instagram.com/tatudrag0n/", icon: "icon-2" },
     { name: "X", url: "https://x.com/tatudrag0n", icon: "icon-3", dark: true },
     { name: "Github", url: "https://github.com/tatudrag0n", icon: "icon-4", dark: true },
-    { name: "Mifron", url: "https://mifron.mct-official.com/", image: "assets/mifron-logo.webp?v=20261219ax" },
-    { name: "Crewmate", url: "https://crewmate.mct-official.com/", image: "assets/crewmate-logo.webp?v=20261219ax", plate: true },
+    { name: "Mifron", url: "https://mifron.mct-official.com/", image: "assets/mifron-logo.webp?v=20261219ay" },
+    { name: "Crewmate", url: "https://crewmate.mct-official.com/", image: "assets/crewmate-logo.webp?v=20261219ay", plate: true },
     { name: "マシュマロ", url: "https://marshmallow-qa.com/imi7x2dop3qdpsz", icon: "icon-7", dark: true }
 ];
 
