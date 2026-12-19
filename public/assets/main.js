@@ -1,475 +1,1567 @@
-// スタートメニュー: カルーセル選択とデンモク操作。
-(function () {
-  // モーションは常時有効。prefers-reduced-motion でも止めない
-  // （本人の環境では有効になっており、切替・浮遊・影が全部止まって
-  // いた。本人が明示的に動きを求めているため、起動ムービーと同様に
-  // 省略条件を全廃した）。
-  document.documentElement.classList.add('js');
+"use strict";
 
-  // 音: WebAudioで合成する（外部ファイルなし）。ブラウザの自動再生
-  // 制限のため、AudioContextは最初のクリック/キーで有効化する。
-  // それ以前に鳴らそうとしても黙って何もしない（エラーにしない）。
-  // 自動再生が許可されている環境では、起動ムービーの音も頭から鳴る。
-  var audioCtx = null, masterGain = null, bootNodes = [], bootCuesDone = false, bootActive = false;
-  var bootStart = 0, powerOn = false;
-  function ensureAudio() {
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      try {
-        audioCtx = new AC();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.55;
-        masterGain.connect(audioCtx.destination);
-      } catch (e) { audioCtx = null; return null; }
-    }
-    if (audioCtx.state === 'suspended') {
-      var p = audioCtx.resume();
-      if (p && p.catch) p.catch(function () {});
-    }
-    return audioCtx;
-  }
-  function audioReady() { return audioCtx && audioCtx.state === 'running'; }
-  // 短い電子音。delay秒後に鳴らし、boot=trueならスキップ時に止める。
-  function tone(freq, opt) {
-    opt = opt || {};
-    if (!audioReady()) {
-      // 有効化直後でまだ suspended なら、解除を待ってから鳴らす。
-      if (audioCtx && audioCtx.state === 'suspended' && !opt.boot && !opt.retried) {
-        opt.retried = true;
-        var p = audioCtx.resume();
-        if (p && p.then) p.then(function () { tone(freq, opt); }, function () {});
-      }
-      return;
-    }
-    var t = audioCtx.currentTime + (opt.delay || 0);
-    var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    var vol = opt.vol || 0.05, dur = opt.dur || 0.08;
-    osc.type = opt.type || 'sine';
-    osc.frequency.setValueAtTime(freq, t);
-    if (opt.slideTo) osc.frequency.exponentialRampToValueAtTime(opt.slideTo, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); g.connect(masterGain);
-    osc.start(t); osc.stop(t + dur + 0.05);
-    if (opt.boot) bootNodes.push(osc);
-  }
-  // POSTの行が出るタイミングの小さなクリック音（短いノイズ）。
-  function tickSound(delay) {
-    if (!audioReady()) return;
-    var t = audioCtx.currentTime + delay;
-    var len = Math.floor(audioCtx.sampleRate * 0.025);
-    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    var data = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    var src = audioCtx.createBufferSource(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
-    src.buffer = buf;
-    f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 1.2;
-    g.gain.value = 0.035;
-    src.connect(f); f.connect(g); g.connect(masterGain);
-    src.start(t);
-    bootNodes.push(src);
-  }
-  function stopBootSounds() {
-    bootNodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
-    bootNodes = [];
-  }
-  // 起動ムービーの音をCSSアニメーションの時刻に合わせて予約する。
-  // 既に過ぎた時刻の音は飛ばす（途中で有効化された場合も残りだけ鳴る）。
-  function scheduleBootSounds() {
-    if (bootCuesDone || !bootActive || !audioReady()) return;
-    bootCuesDone = true;
-    var elapsed = (performance.now() - bootStart) / 1000;
-    function at(sec, fn) { if (sec > elapsed) fn(sec - elapsed); }
-    at(0.32, function (d) { tone(1046, { type: 'square', dur: 0.14, vol: 0.045, delay: d, boot: true }); });
-    [0.9, 1.1, 1.3, 1.75, 1.9, 2.05, 2.2, 2.35, 2.55].forEach(function (sec) {
-      at(sec, function (d) { tickSound(d); });
-    });
-    [523, 659, 784].forEach(function (freq, i) {
-      at(3.2 + i * 0.18, function (d) { tone(freq, { dur: 0.35, vol: 0.022, delay: d, boot: true }); });
-    });
-    at(4.62, function (d) {
-      tone(784, { dur: 0.16, vol: 0.04, delay: d, boot: true });
-      tone(1175, { dur: 0.28, vol: 0.04, delay: d + 0.1, boot: true });
-    });
-  }
-  function soundMove(dir) { tone(dir < 0 ? 620 : 740, { type: 'triangle', dur: 0.07, vol: 0.045 }); }
-  function soundDecide() {
-    tone(880, { dur: 0.1, vol: 0.05 });
-    tone(1318, { dur: 0.2, vol: 0.05, delay: 0.07 });
-  }
-  function soundPower() { tone(1046, { type: 'square', dur: 0.14, vol: 0.04 }); }
-  // 電源OFF: 下がる電子音＋小さなクリック（画面が消える音）
-  function soundPowerOff() {
-    tone(880, { type: 'triangle', dur: 0.28, vol: 0.045, slideTo: 220 });
-    tone(1568, { type: 'square', dur: 0.05, vol: 0.02, delay: 0.02 });
-  }
-  function soundError() { tone(196, { type: 'square', dur: 0.09, vol: 0.025 }); }
-  // 最初の操作で有効化する。起動中なら残りの起動音も予約する
-  // （スキップ操作の場合は直後に止められ、代わりに決定音が鳴る）。
-  function unlockAudio() {
-    var ctx = ensureAudio();
-    if (ctx && ctx.resume) {
-      var p = ctx.resume();
-      if (p && p.then) p.then(scheduleBootSounds, function () {});
-    }
-    scheduleBootSounds();
-  }
-  document.addEventListener('pointerdown', unlockAudio, true);
-  document.addEventListener('keydown', unlockAudio, true);
+/* =========================================================
+   1. LINK DATA
 
-  // 電源と起動ムービー: 初期状態は電源OFF（モニター消灯＋デンモク）。
-  // 電源ボタンを押すと起動ムービー（CSSアニメーション約5.2秒）が
-  // 最初から再生されてメニューになる。もう一度押すと電源が落ちて
-  // 画面が消える。押下がユーザー操作になるので音も頭から鳴る。
-  var boot = document.getElementById('boot');
-  var startEl = document.querySelector('.start');
-  var powerBtn = document.getElementById('power');
-  var bootDone = true, bootTimer = null, memTimer = null, memDelay = null, enterTimer = null;
-  var mem = boot ? boot.querySelector('.boot-mem') : null;
-  function finishBoot(skip) {
-    if (bootDone) return;
-    bootDone = true;
-    bootActive = false;
-    document.removeEventListener('pointerdown', skipBoot, true);
-    document.removeEventListener('keydown', skipBoot, true);
-    if (bootTimer) clearTimeout(bootTimer);
-    if (memDelay) clearTimeout(memDelay);
-    if (memTimer) clearInterval(memTimer);
-    if (skip) { stopBootSounds(); soundDecide(); boot.classList.add('boot-skip'); beginEntrance(); }
-    setTimeout(function () { boot.classList.add('boot-done'); }, skip ? 350 : 50);
-  }
-  function skipBoot(e) {
-    if (e.type === 'keydown' &&
-        (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    finishBoot(true);
-  }
-  function startBoot() {
-    if (!boot) return;
-    bootDone = false;
-    bootActive = true;
-    bootCuesDone = false;
-    // display:none→block でCSSアニメーションを頭から再生する
-    boot.classList.add('boot-done');
-    boot.classList.remove('boot-skip');
-    void boot.offsetWidth;
-    boot.classList.remove('boot-done');
-    bootStart = performance.now();
-    ensureAudio();
-    if (audioCtx && audioCtx.resume) {
-      var rp = audioCtx.resume();
-      if (rp && rp.then) rp.then(scheduleBootSounds, function () {});
+   実際のリンク集として使用する場合は、ここを変更する。
+========================================================= */
+
+const ITEMS = [
+    { name: "YouTube", url: "https://www.youtube.com/@tatudragon-crewmate", icon: "icon-1" },
+    { name: "Instagram", url: "https://www.instagram.com/tatudrag0n/", icon: "icon-2" },
+    { name: "X", url: "https://x.com/tatudrag0n", icon: "icon-3", dark: true },
+    { name: "Github", url: "https://github.com/tatudrag0n", icon: "icon-4", dark: true },
+    { name: "Mifron", url: "https://mifron.mct-official.com/", image: "assets/mifron-logo.webp?v=20261219ax" },
+    { name: "Crewmate", url: "https://crewmate.mct-official.com/", image: "assets/crewmate-logo.webp?v=20261219ax", plate: true },
+    { name: "マシュマロ", url: "https://marshmallow-qa.com/imi7x2dop3qdpsz", icon: "icon-7", dark: true }
+];
+
+/* =========================================================
+   2. CONFIGURATION
+========================================================= */
+
+const CONFIG = {
+    // カルーセルの半径（em）
+    ringRadius: 23,
+
+    // ばね定数
+    springStiffness: 150,
+
+    // 減衰係数
+    springDamping: 21,
+
+    // 浮遊範囲（em）
+    floatingHeight: 0.34,
+
+    // 浮遊速度
+    floatingSpeed: 1.0,
+
+    // 起動時間（ミリ秒）
+    bootDuration: 4200,
+
+    // 決定後の遷移までの時間
+    navigationDelay: 0,
+
+    // 効果音の音量
+    volume: 0.18
+};
+
+const ITEM_COUNT = ITEMS.length;
+const ANGLE_STEP = 360 / ITEM_COUNT;
+
+const reducedMotion = { matches: false }; // モーション常時有効（本人のPCで動くことが必須）
+
+/* =========================================================
+   3. DOM REFERENCES
+========================================================= */
+
+const $ = (id) => document.getElementById(id);
+
+const dom = {
+    body: document.body,
+
+    screenContent: $("screenContent"),
+    bootScreen: $("bootScreen"),
+    bootText: $("bootText"),
+    bootFill: $("bootFill"),
+    bootPercent: $("bootPercent"),
+
+    menuScreen: $("menuScreen"),
+    scene3d: $("scene3d"),
+    menuDots: $("menuDots"),
+    menuClock: $("menuClock"),
+    currentCount: $("currentCount"),
+
+    itemGrid: $("itemGrid"),
+    terminalStatus: $("terminalStatus"),
+    terminalMessage: $("terminalMessage"),
+
+    powerButton: $("powerButton"),
+    reserveButton: $("reserveButton"),
+
+    confirmOverlay: $("confirmOverlay"),
+    confirmTitle: $("confirmTitle"),
+
+    accessibilityStatus: $("accessibilityStatus"),
+
+    floorGrid: $("floorGrid"),
+    deskGrid: $("deskGrid")
+};
+
+/* =========================================================
+   4. STATE
+========================================================= */
+
+let state = "off";
+let selectedIndex = 0;
+
+// 回転角度は360度で切らない。
+// これにより 7 → 1 の移動も最短経路で回転できる。
+let currentAngle = 0;
+let targetAngle = 0;
+let angularVelocity = 0;
+
+let lastFrameTime = 0;
+let animationFrame = null;
+let bootAnimationFrame = null;
+
+let bootStartTime = 0;
+let bootLineIndex = 0;
+
+let shutdownTimer = null;
+let confirmTimer = null;
+let navigationTimer = null;
+let confirmLocked = false;
+
+const cards = [];
+const itemButtons = [];
+const dots = [];
+
+/* =========================================================
+   5. HELPERS
+========================================================= */
+
+function pad(value) {
+    return String(value).padStart(2, "0");
+}
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+function modulo(value, size) {
+    return ((value % size) + size) % size;
+}
+
+function svgIcon(symbolId) {
+    return `
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <use href="#${symbolId}"></use>
+        </svg>
+    `;
+}
+
+function itemIcon(item) {
+    if (item.image) {
+        const img = `<img src="${item.image}" alt="" aria-hidden="true">`;
+        return item.plate ? `<span class="logo-plate">${img}</span>` : img;
     }
-    scheduleBootSounds();
-    if (mem) {
-      mem.textContent = '0';
-      memDelay = setTimeout(function () {
-        var t0 = performance.now();
-        memTimer = setInterval(function () {
-          var p = Math.min((performance.now() - t0) / 800, 1);
-          mem.textContent = String(Math.round(32768 * p));
-          if (p >= 1) { clearInterval(memTimer); memTimer = null; }
-        }, 30);
-      }, 1150);
+    return svgIcon(item.icon);
+}
+
+function escapeHTML(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function announce(message) {
+    dom.accessibilityStatus.textContent = message;
+}
+
+/* =========================================================
+   6. WEB AUDIO SYNTHESIZER
+========================================================= */
+
+let audioContext = null;
+let masterGain = null;
+
+function initializeAudio() {
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+        return;
     }
-    document.addEventListener('pointerdown', skipBoot, true);
-    document.addEventListener('keydown', skipBoot, true);
-    bootTimer = setTimeout(function () { finishBoot(false); }, 5350);
-    // パネル入場はブートのフェードアウト（4.6s）と重ねて始める
-    if (enterTimer) clearTimeout(enterTimer);
-    enterTimer = setTimeout(beginEntrance, 4550);
-  }
-  function setPower(on) {
-    powerOn = on;
-    if (startEl) startEl.classList.toggle('power-off', !on);
-    if (powerBtn) powerBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (on) {
-      startBoot();
-      ensureLoop();
+
+    try {
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+
+            masterGain = audioContext.createGain();
+            masterGain.gain.value = CONFIG.volume;
+
+            const compressor =
+                audioContext.createDynamicsCompressor();
+
+            compressor.threshold.value = -20;
+            compressor.knee.value = 12;
+            compressor.ratio.value = 4;
+            compressor.attack.value = 0.003;
+            compressor.release.value = 0.18;
+
+            masterGain.connect(compressor);
+            compressor.connect(audioContext.destination);
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume().catch(() => {});
+        }
+    } catch (error) {
+        // 音声が利用できなくても操作自体は継続する
+        console.warn("Web Audio is unavailable.", error);
+    }
+}
+
+/**
+ * シンプルなシンセサイザー。
+ * 周波数、波形、音量、ピッチ変化を指定する。
+ */
+function tone({
+    frequency = 440,
+    endFrequency = frequency,
+    duration = 0.1,
+    delay = 0,
+    volume = 0.4,
+    type = "sine",
+    attack = 0.005
+} = {}) {
+    if (!audioContext || !masterGain) {
+        return;
+    }
+
+    const start = audioContext.currentTime + delay;
+    const end = start + duration;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        start
+    );
+
+    oscillator.frequency.exponentialRampToValueAtTime(
+        Math.max(1, endFrequency),
+        end
+    );
+
+    gain.gain.setValueAtTime(0.0001, start);
+
+    gain.gain.exponentialRampToValueAtTime(
+        Math.max(0.0001, volume),
+        start + Math.min(attack, duration * 0.4)
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        end
+    );
+
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+
+    oscillator.start(start);
+    oscillator.stop(end + 0.02);
+
+    oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+    };
+}
+
+const sound = {
+
+    powerOn() {
+        initializeAudio();
+
+        tone({
+            frequency: 170,
+            endFrequency: 520,
+            duration: 0.18,
+            volume: 0.46,
+            type: "triangle"
+        });
+
+        tone({
+            frequency: 660,
+            endFrequency: 880,
+            duration: 0.23,
+            delay: 0.11,
+            volume: 0.42
+        });
+
+        tone({
+            frequency: 1320,
+            duration: 0.24,
+            delay: 0.19,
+            volume: 0.18
+        });
+    },
+
+    powerOff() {
+        initializeAudio();
+
+        tone({
+            frequency: 830,
+            endFrequency: 320,
+            duration: 0.19,
+            volume: 0.38
+        });
+
+        tone({
+            frequency: 320,
+            endFrequency: 72,
+            duration: 0.32,
+            delay: 0.09,
+            volume: 0.45,
+            type: "triangle"
+        });
+    },
+
+    bootComplete() {
+        tone({
+            frequency: 523.25,
+            duration: 0.13,
+            volume: 0.25,
+            type: "triangle"
+        });
+
+        tone({
+            frequency: 783.99,
+            duration: 0.2,
+            delay: 0.08,
+            volume: 0.32
+        });
+
+        tone({
+            frequency: 1046.5,
+            duration: 0.28,
+            delay: 0.16,
+            volume: 0.24
+        });
+    },
+
+    select(index) {
+        initializeAudio();
+
+        const notes = [
+            659.25,
+            739.99,
+            783.99,
+            880.00,
+            987.77,
+            1046.50,
+            1174.66
+        ];
+
+        const frequency = notes[index % notes.length];
+
+        tone({
+            frequency,
+            endFrequency: frequency * 1.075,
+            duration: 0.085,
+            volume: 0.38,
+            type: "sine"
+        });
+
+        tone({
+            frequency: frequency * 2,
+            duration: 0.043,
+            volume: 0.095,
+            type: "triangle"
+        });
+
+        tone({
+            frequency: 160,
+            endFrequency: 85,
+            duration: 0.055,
+            volume: 0.16,
+            type: "triangle"
+        });
+    },
+
+    confirm() {
+        initializeAudio();
+
+        const notes = [
+            523.25,
+            659.25,
+            783.99,
+            1046.50
+        ];
+
+        notes.forEach((frequency, index) => {
+            tone({
+                frequency,
+                duration: 0.24,
+                delay: index * 0.065,
+                volume: 0.36,
+                type: "sine"
+            });
+        });
+
+        tone({
+            frequency: 1567.98,
+            duration: 0.38,
+            delay: 0.22,
+            volume: 0.11,
+            type: "triangle"
+        });
+    }
+};
+
+/* =========================================================
+   7. PERSPECTIVE GRID
+========================================================= */
+
+function drawLine(svg, x1, y1, x2, y2, stroke, width) {
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    const line = document.createElementNS(svgNS, "line");
+
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    line.setAttribute("stroke", stroke);
+    line.setAttribute("stroke-width", width);
+
+    svg.appendChild(line);
+}
+
+function createPerspectiveGrids() {
+
+    // モニター内グリッド
+    const floor = dom.floorGrid;
+
+    for (let i = -24; i <= 24; i++) {
+        drawLine(
+            floor,
+            500 + i * 14,
+            0,
+            500 + i * 103,
+            320,
+            "rgba(150, 192, 126, 0.15)",
+            0.8
+        );
+    }
+
+    for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        const y = Math.pow(t, 2.35) * 320;
+
+        drawLine(
+            floor,
+            0,
+            y,
+            1000,
+            y,
+            `rgba(150, 192, 126, ${0.06 + t * 0.13})`,
+            0.8
+        );
+    }
+
+    // 実空間側の机
+    const desk = dom.deskGrid;
+
+    for (let i = -14; i <= 14; i++) {
+        const x = i * 102;
+
+        drawLine(
+            desk,
+            1100 + x,
+            0,
+            1100 + x * 3.55,
+            750,
+            "rgba(0, 0, 0, 0.65)",
+            2
+        );
+
+        drawLine(
+            desk,
+            1102 + x,
+            0,
+            1102 + x * 3.55,
+            750,
+            "rgba(230, 220, 190, 0.09)",
+            1
+        );
+    }
+
+    for (let i = 0; i < 7; i++) {
+        const y = Math.pow(i / 7, 1.9) * 750;
+
+        drawLine(
+            desk,
+            0,
+            y,
+            2200,
+            y,
+            "rgba(0, 0, 0, 0.25)",
+            2
+        );
+    }
+}
+
+/* =========================================================
+   8. CREATE 3D PANELS
+========================================================= */
+
+function createCards() {
+    ITEMS.forEach((item, index) => {
+
+        const slot = document.createElement("div");
+        slot.className = "slot";
+
+        // 各slotの原点がリング上に移動する。
+        // パネル、影、背面、厚みは同じ3D座標系を共有。
+        slot.innerHTML = `
+            <div class="card-shadow"></div>
+
+            <div class="card-floating">
+
+                <div
+                    class="card"
+                    role="button"
+                    aria-label="${escapeHTML(item.name)}を選択"
+                    aria-pressed="false"
+                    tabindex="-1"
+                >
+
+                    <!-- 表面 -->
+                    <div class="card-face card-front">
+
+                        <div class="card-top">
+                            <span class="card-number">
+                                ${pad(index + 1)}
+                            </span>
+
+                            <span class="card-ticks">
+                                <i></i><i></i><i></i>
+                            </span>
+                        </div>
+
+                        <div class="card-icon${item.dark ? " icon-dark" : ""}">
+                            ${itemIcon(item)}
+                        </div>
+
+                        <div class="card-bottom">
+
+                            <div class="card-rule"></div>
+
+                            <div class="card-name">
+                                <span>${escapeHTML(item.name)}</span>
+
+                                <span class="card-arrow">
+                                    <svg viewBox="0 0 24 24">
+                                        <use href="#icon-arrow"></use>
+                                    </svg>
+                                </span>
+                            </div>
+
+                            
+
+                        </div>
+
+                    </div>
+
+                    <!-- 背面 -->
+                    <div class="card-face card-back">
+
+                        <div class="card-back-inner">
+
+                            <div class="back-stripe"></div>
+
+                            <div class="back-logo">
+                                ${svgIcon("icon-logo")}
+                            </div>
+
+                            <div class="back-text">TEXROOT</div>
+
+                            <div class="back-serial">
+                                TEXROOT / ${pad(index + 1)}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- 厚み -->
+                    <div class="card-edge left"></div>
+                    <div class="card-edge right"></div>
+                    <div class="card-edge top"></div>
+                    <div class="card-edge bottom"></div>
+
+                </div>
+
+            </div>
+        `;
+
+        const card = slot.querySelector(".card");
+        const floating = slot.querySelector(".card-floating");
+        const shadow = slot.querySelector(".card-shadow");
+
+        card.addEventListener("pointerdown", () => {
+            if (state !== "on") {
+                return;
+            }
+
+            if (selectedIndex === index) {
+                confirmSelection();
+            } else {
+                selectItem(index);
+            }
+        });
+
+        dom.scene3d.appendChild(slot);
+
+        cards.push({
+            slot,
+            card,
+            floating,
+            shadow,
+            phase: index * 1.27
+        });
+    });
+}
+
+/* =========================================================
+   9. CREATE TABLET ITEMS
+========================================================= */
+
+function createTabletItems() {
+    ITEMS.forEach((item, index) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "item-button";
+        button.disabled = true;
+
+        button.setAttribute(
+            "aria-label",
+            `${index + 1}番 ${item.name}`
+        );
+
+        button.setAttribute("aria-pressed", "false");
+
+        button.innerHTML = `
+            <span class="item-button-number">
+                ${pad(index + 1)}
+            </span>
+
+            <span class="item-button-icon${item.dark ? " icon-dark" : ""}">
+                ${itemIcon(item)}
+            </span>
+
+            <span class="item-button-title">
+                ${escapeHTML(item.name)}
+            </span>
+        `;
+
+        button.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            selectItem(index);
+        });
+        button.addEventListener("click", (event) => {
+            if (event.detail !== 0) event.preventDefault();
+            else selectItem(index);
+        });
+
+        dom.itemGrid.appendChild(button);
+        itemButtons.push(button);
+
+        const dot = document.createElement("span");
+        dot.className = "menu-dot";
+
+        dom.menuDots.appendChild(dot);
+        dots.push(dot);
+    });
+
+    // 4×2グリッドの空き領域
+    const empty = document.createElement("div");
+    empty.className = "grid-empty";
+    empty.setAttribute("aria-hidden", "true");
+    empty.innerHTML = "<span>···</span>";
+
+    dom.itemGrid.appendChild(empty);
+}
+
+/* =========================================================
+   10. UPDATE UI
+========================================================= */
+
+function updateSelectionUI() {
+    cards.forEach((entry, index) => {
+        const active = index === selectedIndex;
+
+        entry.slot.classList.toggle("selected", active);
+
+        entry.card.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+    });
+
+    itemButtons.forEach((button, index) => {
+        const active = index === selectedIndex;
+
+        button.classList.toggle("selected", active);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+    });
+
+    dots.forEach((dot, index) => {
+        dot.classList.toggle(
+            "active",
+            index === selectedIndex
+        );
+    });
+
+
+    if (state === "on" && !confirmLocked) {
+        dom.terminalMessage.textContent =
+            `${ITEMS[selectedIndex].name}`;
+    }
+}
+
+function updatePowerUI() {
+    dom.body.dataset.state = state;
+
+    const powered = state !== "off";
+    const ready = state === "on";
+
+    dom.powerButton.setAttribute(
+        "aria-pressed",
+        String(powered)
+    );
+
+    dom.powerButton.setAttribute(
+        "aria-label",
+        powered
+            ? "モニターの電源を切る"
+            : "モニターの電源を入れる"
+    );
+
+    dom.reserveButton.disabled = !ready;
+
+    itemButtons.forEach(button => {
+        button.disabled = !ready;
+    });
+
+    if (state === "off") {
+        dom.terminalStatus.textContent = "STANDBY";
+        dom.terminalMessage.textContent = "";
+    }
+
+    if (state === "boot") {
+        dom.terminalStatus.textContent = "BOOTING";
+        dom.terminalMessage.textContent =
+            "";
+    }
+
+    if (state === "on") {
+        dom.terminalStatus.textContent = "ONLINE";
+        updateSelectionUI();
+    }
+}
+
+/* =========================================================
+   11. SELECTION / SHORTEST ROUTE
+========================================================= */
+
+function selectItem(index, playSound = true) {
+    if (state !== "on" || confirmLocked) {
+        return;
+    }
+
+    index = modulo(index, ITEM_COUNT);
+
+    let difference = index - selectedIndex;
+
+    // 7番から1番へ移るとき6枚分逆回転しないようにする。
+    if (difference > ITEM_COUNT / 2) {
+        difference -= ITEM_COUNT;
+    }
+
+    if (difference < -ITEM_COUNT / 2) {
+        difference += ITEM_COUNT;
+    }
+
+    selectedIndex = index;
+
+    targetAngle -= difference * ANGLE_STEP;
+
+    if (reducedMotion.matches) {
+        currentAngle = targetAngle;
+        angularVelocity = 0;
+    }
+
+    if (playSound) {
+        sound.select(index);
+    }
+
+    updateSelectionUI();
+
+    announce(`${ITEMS[index].name}を選択`);
+}
+
+function selectNext() {
+    selectItem(selectedIndex + 1);
+}
+
+function selectPrevious() {
+    selectItem(selectedIndex - 1);
+}
+
+/* =========================================================
+   12. SPRING PHYSICS
+
+   x'' = -k(x - target) - c x'
+
+   currentAngle    : 現在の角度
+   targetAngle     : 目標角度
+   angularVelocity : 角速度
+========================================================= */
+
+function updateSpring(deltaTime) {
+    if (reducedMotion.matches) {
+        currentAngle = targetAngle;
+        angularVelocity = 0;
+        return;
+    }
+
+    // タブ復帰時などに物理演算が発散しないようにする。
+    const dt = Math.min(deltaTime, 0.05);
+
+    // 物理演算を細かく分割してフレームレート差を抑える。
+    const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+    const stepTime = dt / steps;
+
+    for (let i = 0; i < steps; i++) {
+
+        const displacement = currentAngle - targetAngle;
+
+        const springForce =
+            -CONFIG.springStiffness * displacement;
+
+        const dampingForce =
+            -CONFIG.springDamping * angularVelocity;
+
+        const acceleration =
+            springForce + dampingForce;
+
+        angularVelocity += acceleration * stepTime;
+        currentAngle += angularVelocity * stepTime;
+    }
+
+    // 十分に停止した場合は誤差を除去
+    if (
+        Math.abs(targetAngle - currentAngle) < 0.001 &&
+        Math.abs(angularVelocity) < 0.005
+    ) {
+        currentAngle = targetAngle;
+        angularVelocity = 0;
+    }
+}
+
+/* =========================================================
+   13. REAL 3D RENDERING
+
+   rotateY(angle) translateZ(radius)
+
+   各パネルをY軸周りに回転し、
+   ローカルZ方向にリング半径分移動させる。
+========================================================= */
+
+function renderCarousel(timeSeconds) {
+    cards.forEach((entry, index) => {
+
+        const angle = index * ANGLE_STEP + currentAngle;
+        const radians = angle * Math.PI / 180;
+
+        /*
+            前方向 = 1
+            真横   = 0
+            背面   = -1
+
+            CSSのperspectiveが実際の奥行き投影を行う。
+            depthは浮遊演出や明るさの補助にのみ使う。
+        */
+        const depth = Math.cos(radians);
+
+        const frontFactor = (depth + 1) * 0.5;
+
+        /*
+            7枚のパネルを本当の3Dリングに配置。
+
+            transformの適用は右から左なので、
+            1. Z方向に23em移動
+            2. ワールド原点を中心にY回転
+        */
+        entry.slot.style.transform =
+            `rotateY(${angle}deg) ` +
+            `translateZ(${CONFIG.ringRadius}em)`;
+
+        /*
+            個別の浮遊周期。
+            sin波を合成して単調な上下運動を避ける。
+        */
+        const phase =
+            timeSeconds * CONFIG.floatingSpeed +
+            entry.phase;
+
+        const wave =
+            Math.sin(phase) * 0.78 +
+            Math.sin(phase * 0.61 + index) * 0.22;
+
+        const floatingOffset = reducedMotion.matches
+            ? 0
+            : wave * CONFIG.floatingHeight;
+
+        const selectedLift =
+            index === selectedIndex ? -0.24 : 0;
+
+        const floatY = floatingOffset + selectedLift;
+
+        /*
+            選択時にごく小さく姿勢を変える。
+            奥行きはCSSの透視投影に任せる。
+        */
+        const tiltX = reducedMotion.matches
+            ? 0
+            : Math.sin(phase * 0.72) * 1.1;
+
+        const tiltZ = reducedMotion.matches
+            ? 0
+            : Math.cos(phase * 0.63) * 0.7;
+
+        entry.floating.style.transform =
+            `translateY(${floatY}em) ` +
+            `rotateX(${tiltX}deg) ` +
+            `rotateZ(${tiltZ}deg)`;
+
+        /*
+            浮遊するパネルに対して影は床に固定。
+            上昇量に応じて影が広がり、薄くなる。
+        */
+        const elevation = clamp(
+            (-floatY + 0.85) / 1.7,
+            0,
+            1
+        );
+
+        const shadowScale =
+            0.92 + elevation * 0.3;
+
+        const shadowOpacity =
+            (0.68 - elevation * 0.27) *
+            (0.65 + frontFactor * 0.35);
+
+        entry.shadow.style.transform =
+            `translateY(9.65em) ` +
+            `rotateX(90deg) ` +
+            `scale(${shadowScale})`;
+
+        const op = (Math.round(shadowOpacity * 50) / 50).toFixed(2);
+        if (entry._op !== op) { entry._op = op; entry.shadow.style.opacity = op; }
+    });
+}
+
+function animationLoop(timestamp) {
+    if (state !== "on") {
+        animationFrame = null;
+        return;
+    }
+
+    if (!lastFrameTime) {
+        lastFrameTime = timestamp;
+    }
+
+    const deltaTime =
+        (timestamp - lastFrameTime) / 1000;
+
+    lastFrameTime = timestamp;
+
+    updateSpring(deltaTime);
+    renderCarousel(timestamp / 1000);
+
+    animationFrame =
+        requestAnimationFrame(animationLoop);
+}
+
+function startCarouselAnimation() {
+    stopCarouselAnimation();
+
+    lastFrameTime = 0;
+
+    renderCarousel(performance.now() / 1000);
+
+    animationFrame =
+        requestAnimationFrame(animationLoop);
+}
+
+function stopCarouselAnimation() {
+    if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+}
+
+/* =========================================================
+   14. POST BOOT SEQUENCE
+========================================================= */
+
+const BOOT_LINES = [
+    { at: 0.02, text: "TEXROOT Firmware 2.4.1" },
+    { at: 0.10, text: "" },
+    { at: 0.16, text: "CPU : AMD Ryzen 5 8600G" },
+    { at: 0.28, text: "Memory Test : 32768 MB DDR5-5200 ............ OK" },
+    { at: 0.40, text: "Detecting devices ..." },
+    { at: 0.50, text: "  GPU : NVIDIA GeForce RTX 3060 12GB ......... OK" },
+    { at: 0.60, text: "  SSD : Crucial 1TB .......................... OK" },
+    { at: 0.70, text: "  PSU : Antec 80PLUS Gold 750W ............... OK" },
+    { at: 0.79, text: "  USB Keyboard ............................... OK" },
+    { at: 0.88, text: "Boot device : Crucial 1TB SSD" },
+    { at: 0.95, text: "SYSTEM READY." }
+];
+
+function appendBootLine(text) {
+    const line = document.createElement("div");
+
+    line.className = "boot-line";
+
+    if (text.endsWith("OK")) {
+        line.append(
+            document.createTextNode(text.slice(0, -2))
+        );
+
+        const status = document.createElement("span");
+
+        status.className = "boot-ok";
+        status.textContent = "OK";
+
+        line.appendChild(status);
     } else {
-      if (enterTimer) clearTimeout(enterTimer);
-      enterStart = -1e9;
-      soundPowerOff();
+        line.textContent = text;
     }
-  }
-  // 初期状態: 電源OFF。起動ムービーは隠し、消灯画面＋デンモクから始める
-  if (boot) boot.classList.add('boot-done');
-  if (startEl) startEl.classList.add('power-off');
-  if (powerBtn) {
-    powerBtn.setAttribute('aria-pressed', 'false');
-    powerBtn.addEventListener('click', function () { setPower(!powerOn); });
-  }
 
-  // カルーセル: 一点透視の3Dシーン。7枚のパネルが真円リングに
-  // rotateY(θ) translateZ(R) で並び（θ=約51.4deg刻み、R=50u）、
-  // パネルは外向き（向き=θ）。後ろ側（±約103deg・±約154deg）に回った
-  // パネルは背面レイヤーが見える（表裏2レイヤー＋
-  // backface-visibility）。重なりは preserve-3d の奥行きで決まり、
-  // 手前のパネルが奥の背面を隠す。上下辺は中央の消失点へ収束する。
-  // リング全体が rotateX(4deg) で上奥へ傾く。消失点は .start の
-  // perspective-origin（中央パネルの中心）で、デンモク面と共有する。
-  // 選択切替は角度 pos をバネで動かし、各パネルの位置は角度から
-  // 決定的に計算する（個別の拡大縮小・台形変形はしない）。
-  var items = Array.prototype.slice.call(document.querySelectorAll('.panel'));
-  var numBtns = Array.prototype.slice.call(document.querySelectorAll('[data-select]'));
-  var decide = document.getElementById('decide');
-  var STEP = 360 / items.length, RADIUS = 50, TILT = 4;
-  var selected = 0;
-  var pos = 0, targetPos = 0, velocity = 0, animating = false, lastTime = 0;
-  var standEl = document.querySelector('.stand');
-  // 浮遊モーション: 静かに滑らかに。振幅0.7u・周期6.2秒
-  // （最大速度0.71u/秒。旧: 1.7u・3.8秒で2.81u/秒あり、7枚が
-  // 位相差0.85radで波打ってやかましかった）。影は中央パネルの
-  // 高さに遅れなく同期する（高いほど小さく薄くぼける）。
-  // 回転バネとは独立した縦方向のオフセットなので競合しない。
-  var FLOAT_AMP = 0.7, FLOAT_PERIOD = 6.2, FLOAT_PHASE = 0.5;
-  function floatH(i, now) {
-    if (!powerOn) return 0;
-    return Math.sin(now / 1000 * (Math.PI * 2 / FLOAT_PERIOD) + i * FLOAT_PHASE);
-  }
-  // 入場モーション: メニュー表示時にパネルが下から立ち上がる。
-  // 中央（主役）が先、左右は非一様な遅れで追う
-  // （choreograph: 一様stagger禁止、遅れは重要度順に非線形）。
-  // easeOutBackの行き過ぎは3.7%まで抑える（旧c1=1.9は12.1%で跳ねた）。
-  // 汎用ease-in-outフェードは使わない。
-  var enterStart = -1e9, enterCenter = 0;
-  function beginEntrance() {
-    enterStart = performance.now();
-    enterCenter = selected; // 入場中に選択が変わっても遅れが跳ばない
-    ensureLoop();
-  }
-  function easeOutBack(p) {
-    var c1 = 1.0, c3 = c1 + 1, q = p - 1;
-    return 1 + c3 * q * q * q + c1 * q * q;
-  }
-  var ENTER_DELAY = [0, 90, 175, 245]; // |rel| 0..3 の遅れ(ms)
-  function enterF(i, now) {
-    var d = Math.abs(wrapRel(i - enterCenter));
-    var p = (now - enterStart - ENTER_DELAY[Math.min(d, 3)]) / 680;
-    if (p >= 1) return 1;
-    if (p <= 0) return 0;
-    return easeOutBack(p);
-  }
-  // ホバー反応: 対象パネルだけ浮いて手前に傾く。量はフレームごとに
-  // 滑らかに追従させる（中断しても速度が途切れない）。
-  var hoverIndex = -1, hoverAmt = items.map(function () { return 0; });
-  function wrapRel(d) {
-    var n = items.length;
-    d = ((d % n) + n) % n;
-    if (d > n / 2) d -= n;
-    return d;
-  }
-  // dt秒ぶんの指数追従係数（フレームレートに依存しない滑らかさ）
-  function followK(dt, rate) { return dt > 0 ? 1 - Math.exp(-dt * rate) : 0; }
-  var liftAmt = 0; // 切替時の浮き上がり量（滑らかに追従させる）
-  // 軽量化: --bright/--pop のCSS変数を毎フレーム書くと、表裏14
-  // レイヤーの filter:brightness() と opacity が無効化されて
-  // 全パネルが毎フレーム再描画される（スマホで重かった主因）。
-  // 値が実際に変わったときだけ書く。浮遊中は明るさも不透明度も
-  // 不変なので、定常時は transform だけの更新になる。
-  var lastBright = items.map(function () { return null; });
-  var lastPop = items.map(function () { return null; });
-  var lastPointer = items.map(function () { return null; });
-  var lastSelectedRendered = -1;
-  function render(now, dt) {
-    if (now === undefined) now = performance.now();
-    if (dt === undefined) dt = 0;
-    // 影用: 中央に近いパネルの浮遊高さを重み付きで混ぜる。
-    // 選択が変わっても値が跳ばず、静止時は中央パネルと完全一致する
-    var shadowFH = 0, shadowW = 0, centerLift = 0;
-    // 浮き上がりは目標値へ指数追従（回転速度の立ち上がりで跳ばない）
-    liftAmt += (Math.min(Math.abs(velocity) * 0.12, 0.4) - liftAmt) * followK(dt, 14);
-    items.forEach(function (item, i) {
-      var rel = wrapRel(i - pos), a = Math.abs(rel);
-      var fh = floatH(i, now);
-      // 切替中は回転速度に応じて少しだけ浮き上がる（影も連動する）。
-      // 重みは a の連続関数にする（旧: a<0.6 の閾値で係数が
-      // 1→0.45 に跳び、1フレームで位置が飛んでいた）
-      var liftW = Math.max(0.3, 1 - a * 0.45);
-      var lift = liftAmt * liftW;
-      var bob = -fh * FLOAT_AMP - lift; // --u 単位
-      var w = Math.max(0, 1 - a);
-      shadowFH += fh * w; shadowW += w;
-      if (w > 0) centerLift = Math.max(centerLift, lift * w);
-      // 揺れ(rotateZ)も振幅を a の連続関数にする
-      // （旧: a<0.5 の閾値で1.5deg↔0.8degが跳んでいた）
-      var sway = !powerOn ? 0 :
-        Math.sin(now / 1000 * (Math.PI * 2 / 8.5) + i * FLOAT_PHASE) *
-        (0.4 / (1 + a * 0.7));
-      var ef = enterF(i, now);
-      var enterY = (1 - ef) * 11; // 下から立ち上がる（行き過ぎは控えめ）
-      var enterScale = 0.86 + 0.14 * ef;
-      var hTarget = (powerOn && i === hoverIndex) ? 1 : 0;
-      hoverAmt[i] += (hTarget - hoverAmt[i]) * followK(dt, 9);
-      var hov = hoverAmt[i];
-      item.style.transform = 'translate(-50%,-50%)' +
-        ' translateY(calc(var(--u) * ' + (bob + enterY - hov * 1.2).toFixed(3) + '))' +
-        ' rotateZ(' + sway.toFixed(3) + 'deg)' +
-        ' rotateY(' + (rel * STEP).toFixed(3) + 'deg)' +
-        ' translateZ(calc(var(--u) * ' + (RADIUS + hov * 2.5).toFixed(3) + '))' +
-        ' rotateY(' + (-rel * STEP * 0.25 * hov).toFixed(3) + 'deg)' +
-        ' rotateX(' + (-2.5 * hov + (1 - ef) * -8).toFixed(3) + 'deg)' +
-        ' scale(' + (enterScale * (1 + hov * 0.025)).toFixed(4) + ')';
-      // 全7枚を常時描画する（後ろ側は背面が見える）。明るさと
-      // 入場の不透明度はレイヤー側のCSS変数へ渡す。.panel 自体に
-      // opacity/filter を付けると preserve-3d が潰れて裏面が壊れる
-      // 明るさは0.02刻みに量子化し、変わったときだけ書く
-      // （回転中もfilter無効化は約半分。浮遊中は書かない）
-      var pop = Math.round(Math.min(1, Math.max(0, ef * 1.5)) * 100) / 100;
-      if (pop !== lastPop[i]) {
-        lastPop[i] = pop;
-        item.style.setProperty('--pop', String(pop));
-      }
-      var bright = Math.round((1 - Math.min(a, 3) * 0.15) * 50) / 50;
-      if (bright !== lastBright[i]) {
-        lastBright[i] = bright;
-        item.style.setProperty('--bright', String(bright));
-      }
-      var pe = a < 1.6 ? 'auto' : 'none';
-      if (pe !== lastPointer[i]) {
-        lastPointer[i] = pe;
-        item.style.pointerEvents = pe;
-      }
-    });
-    // 選択表示の付け替えは選択が変わったときだけ
-    if (selected !== lastSelectedRendered) {
-      lastSelectedRendered = selected;
-      items.forEach(function (item, i) {
-        var isSel = i === selected;
-        item.classList.toggle('is-selected', isSel);
-        item.setAttribute('aria-selected', isSel ? 'true' : 'false');
-      });
-      numBtns.forEach(function (btn, i) {
-        btn.classList.toggle('is-current', i === selected);
-      });
+    const cursor = dom.bootText.querySelector(".boot-cursor");
+
+    if (cursor) {
+        cursor.remove();
     }
-    if (standEl) {
-      // 影は中央パネルの高さに遅れなく同期する（旧: 0.14/フレームの
-      // 追従で遅れ、濃さ0.58〜1.0・ぼけ0.05〜1.75uと振れ幅も大きかった）
-      var h = (shadowW > 0 ? shadowFH / shadowW : 0) + centerLift;
-      // ぼけ(filter:blur)はCSSの固定値のまま。毎フレーム書き換えると
-      // 大きな楕円が毎フレーム再描画されるため、transform/opacity
-      // だけで表現する（ぼけ量の変化は見た目にほぼ出ない）
-      standEl.style.transform = 'scale(' + (1 - h * 0.05).toFixed(4) + ')';
-      standEl.style.opacity = Math.min(1, Math.max(0.6, 0.9 - h * 0.15)).toFixed(3);
+
+    dom.bootText.appendChild(line);
+
+    const nextCursor = document.createElement("span");
+    nextCursor.className = "boot-cursor";
+
+    dom.bootText.appendChild(nextCursor);
+
+    dom.bootText.scrollTop = dom.bootText.scrollHeight;
+}
+
+function bootLoop(timestamp) {
+    if (state !== "boot") {
+        return;
     }
-  }
-  // 浮遊中（電源ON）は常時ループ、電源OFFではバネが収まったら止める
-  function ensureLoop() {
-    if (animating || !items) return;
-    animating = true;
-    lastTime = performance.now();
-    requestAnimationFrame(tick);
-  }
-  function tick(now) {
-    var dt = Math.min((now - lastTime) / 1000, 0.05);
-    lastTime = now;
-    // バネ積分: stiffness150/damping21.0（減衰比0.86）。
-    // 滑らか化（72/14.0）は90%到達363msで立ち上がりが鈍く
-    // 「動きが重たい」と指摘されたため、減衰比を保ったまま強くした。
-    // 1ステップ切替で90%到達262ms・収束（0.5deg以内）約0.44秒・
-    // 行き過ぎ約0.3deg・最高速度約256deg/秒。やかましかった旧
-    // 105/10.5（減衰比0.51、行き過ぎ約8deg）には戻していない。
-    // フレーム落ちでも跳ばないよう、積分は最大1/240秒刻みに割る
-    var stiffness = 150, damping = 21.0;
-    var steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-    var sdt = dt / steps;
-    for (var s = 0; s < steps; s++) {
-      var accel = (targetPos - pos) * stiffness - velocity * damping;
-      velocity += accel * sdt;
-      pos += velocity * sdt;
+
+    const elapsed = timestamp - bootStartTime;
+
+    const progress = clamp(
+        elapsed / CONFIG.bootDuration,
+        0,
+        1
+    );
+
+    while (
+        bootLineIndex < BOOT_LINES.length &&
+        progress >= BOOT_LINES[bootLineIndex].at
+    ) {
+        appendBootLine(
+            BOOT_LINES[bootLineIndex].text
+        );
+
+        bootLineIndex++;
     }
-    // 起動ムービー中（入場が始まるまで）はパネルがモニター画面に
-    // 隠れて見えないので描画を省く。入場開始（4.55秒）直前から再開
-    var bootCovered = bootActive && (now - bootStart < 4400);
-    if (Math.abs(targetPos - pos) < 0.0005 && Math.abs(velocity) < 0.0005) {
-      pos = targetPos; velocity = 0;
-      if (!bootCovered) render(now, dt);
-      if (!powerOn) { animating = false; return; }
-    } else if (!bootCovered) {
-      render(now, dt);
+
+    const percentage = Math.floor(progress * 100);
+
+    dom.bootFill.style.width = `${percentage}%`;
+
+    dom.bootPercent.textContent =
+        String(percentage).padStart(3, "0") + "%";
+
+    if (progress >= 1) {
+        bootAnimationFrame = null;
+        completeBoot();
+        return;
     }
-    requestAnimationFrame(tick);
-  }
-  function select(i) {
-    var n = items.length;
-    if (!n || !powerOn) return;
-    var next = ((i % n) + n) % n;
-    var delta = wrapRel(next - selected);
-    targetPos += delta;
-    selected = next;
-    // 初速キックは付けない（速度が不連続に跳ぶため。バネだけで滑らかに加速する）
-    // 同期render()もしない: 電源ON中はrAFループが常時回っており、
-    // 次フレームで積分＋描画される。入力直後の二重描画を避ける
-    ensureLoop();
-    if (delta !== 0) soundMove(delta);
-  }
-  function go() {
-    if (!powerOn || bootActive) return;
-    var item = items[selected];
-    if (item) { soundDecide(); window.open(item.href, '_blank', 'noopener'); }
-  }
-  // 選択操作はclick（指を離した時）ではなくpointerdown（触れた瞬間）で
-  // 始める。タップの押下時間ぶん（数十〜百数十ms）回転開始が遅れ、
-  // 動きが重たく感じられるため。直後のclickは二重発火として捨てる。
-  // キーボード操作のclick（detail=0）はそのまま通す
-  function onPress(el, fn) {
-    var suppress = false;
-    el.addEventListener('pointerdown', function (e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      suppress = true;
-      fn();
-    });
-    el.addEventListener('click', function (e) {
-      if (suppress && e.detail > 0) { suppress = false; e.preventDefault(); return; }
-      suppress = false;
-      fn();
-    });
-  }
-  numBtns.forEach(function (btn) {
-    onPress(btn, function () { select(parseInt(btn.getAttribute('data-select'), 10)); });
-  });
-  // デンモクの前後ボタン: 選択を1つずつ回す
-  Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (btn) {
-    onPress(btn, function () { select(selected + parseInt(btn.getAttribute('data-step'), 10)); });
-  });
-  if (decide) decide.addEventListener('click', go);
-  items.forEach(function (item, i) {
-    // 非選択パネルも触れた瞬間に回し始める（選択中パネルの遷移は
-    // 通常どおりclickで。pointerdownで選択した直後のclickは捨てる）
-    var suppressClick = false;
-    item.addEventListener('pointerdown', function (e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      if (!powerOn || bootActive || i === selected) return;
-      suppressClick = true;
-      select(i);
-    });
-    item.addEventListener('click', function (e) {
-      if (suppressClick && e.detail > 0) { suppressClick = false; e.preventDefault(); return; }
-      suppressClick = false;
-      if (!powerOn || bootActive) { e.preventDefault(); return; }
-      if (i !== selected) { e.preventDefault(); select(i); }
-      else soundDecide();
-    });
-    item.addEventListener('focus', function () { select(i); });
-    item.addEventListener('pointerenter', function () { hoverIndex = i; ensureLoop(); });
-    item.addEventListener('pointerleave', function () { if (hoverIndex === i) hoverIndex = -1; });
-  });
-  var start = document.querySelector('.start');
-  if (start) {
-    start.addEventListener('keydown', function (e) {
-      if (!powerOn) return;
-      if (/^[1-7]$/.test(e.key)) { select(parseInt(e.key, 10) - 1); }
-      else if (/^[890]$/.test(e.key)) { soundError(); }
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(selected + 1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(selected - 1); }
-      else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('a,button'))) {
-        e.preventDefault(); go();
-      }
-    });
-  }
-  render();
-})();
+
+    bootAnimationFrame =
+        requestAnimationFrame(bootLoop);
+}
+
+function startBoot() {
+    dom.bootScreen.hidden = false;
+    dom.menuScreen.hidden = true;
+
+    dom.bootText.replaceChildren();
+
+    dom.bootFill.style.width = "0%";
+    dom.bootPercent.textContent = "000%";
+
+    bootLineIndex = 0;
+    bootStartTime = performance.now();
+
+    bootAnimationFrame =
+        requestAnimationFrame(bootLoop);
+}
+
+function skipBoot() {
+    if (state !== "boot") return;
+    if (bootAnimationFrame !== null) {
+        cancelAnimationFrame(bootAnimationFrame);
+        bootAnimationFrame = null;
+    }
+    completeBoot();
+}
+
+function completeBoot() {
+    if (state !== "boot") {
+        return;
+    }
+
+    state = "on";
+
+    dom.bootScreen.hidden = true;
+
+    dom.menuScreen.hidden = false;
+    dom.menuScreen.classList.remove("entering");
+
+    // CSSアニメーションを再始動
+    void dom.menuScreen.offsetWidth;
+
+    dom.menuScreen.classList.add("entering");
+
+    updatePowerUI();
+    updateSelectionUI();
+
+    startCarouselAnimation();
+
+    sound.bootComplete();
+
+    announce("起動完了");
+}
+
+/* =========================================================
+   15. POWER CONTROL
+========================================================= */
+
+function powerOn() {
+    if (state !== "off") {
+        return;
+    }
+
+    initializeAudio();
+
+    clearTimeout(shutdownTimer);
+
+    state = "boot";
+
+    selectedIndex = 0;
+    currentAngle = 0;
+    targetAngle = 0;
+    angularVelocity = 0;
+
+    confirmLocked = false;
+
+    dom.screenContent.classList.remove(
+        "power-down",
+        "power-up"
+    );
+
+    dom.confirmOverlay.hidden = true;
+
+    updatePowerUI();
+    updateSelectionUI();
+
+    sound.powerOn();
+
+    startBoot();
+
+    void dom.screenContent.offsetWidth;
+
+    dom.screenContent.classList.add("power-up");
+
+    announce("モニターを起動しています");
+}
+
+function powerOff() {
+    if (state === "off") {
+        return;
+    }
+
+    initializeAudio();
+
+    state = "off";
+
+    stopCarouselAnimation();
+
+    if (bootAnimationFrame !== null) {
+        cancelAnimationFrame(bootAnimationFrame);
+        bootAnimationFrame = null;
+    }
+
+    clearTimeout(confirmTimer);
+    clearTimeout(navigationTimer);
+    clearTimeout(shutdownTimer);
+
+    confirmLocked = false;
+
+    dom.reserveButton.classList.remove("pressed");
+
+    dom.screenContent.classList.remove(
+        "power-up",
+        "power-down"
+    );
+
+    void dom.screenContent.offsetWidth;
+
+    dom.screenContent.classList.add("power-down");
+
+    sound.powerOff();
+
+    updatePowerUI();
+
+    shutdownTimer = setTimeout(() => {
+        if (state !== "off") {
+            return;
+        }
+
+        dom.screenContent.classList.remove("power-down");
+
+        dom.bootScreen.hidden = true;
+        dom.menuScreen.hidden = true;
+        dom.confirmOverlay.hidden = true;
+
+    }, 420);
+
+    announce("モニターの電源を切りました");
+}
+
+function togglePower() {
+    if (state === "off") {
+        powerOn();
+    } else {
+        powerOff();
+    }
+}
+
+/* =========================================================
+   16. CONFIRM / NAVIGATION
+========================================================= */
+
+function confirmSelection() {
+    if (state !== "on" || confirmLocked) {
+        return;
+    }
+
+    confirmLocked = true;
+
+    const item = ITEMS[selectedIndex];
+
+    sound.confirm();
+
+    dom.reserveButton.classList.add("pressed");
+
+    dom.confirmTitle.textContent = item.name;
+
+    dom.confirmOverlay.hidden = false;
+    dom.confirmOverlay.classList.remove("show");
+
+    void dom.confirmOverlay.offsetWidth;
+
+    dom.confirmOverlay.classList.add("show");
+
+    dom.terminalMessage.textContent = item.name;
+
+    announce(`${item.name}を予約しました`);
+
+    clearTimeout(confirmTimer);
+    clearTimeout(navigationTimer);
+
+    window.open(item.url, "_blank", "noopener");
+
+    confirmTimer = setTimeout(() => {
+        if (state !== "on") {
+            return;
+        }
+
+        dom.reserveButton.classList.remove("pressed");
+
+        dom.confirmOverlay.hidden = true;
+        dom.confirmOverlay.classList.remove("show");
+
+        confirmLocked = false;
+
+        updateSelectionUI();
+
+    }, 650);
+}
+
+/* =========================================================
+   17. CLOCK
+========================================================= */
+
+function updateClock() {}
+
+/* =========================================================
+   18. INPUT EVENTS
+========================================================= */
+
+dom.powerButton.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    togglePower();
+});
+dom.powerButton.addEventListener("click", (event) => {
+    if (event.detail === 0) togglePower();
+});
+
+dom.reserveButton.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    confirmSelection();
+});
+dom.reserveButton.addEventListener("click", (event) => {
+    if (event.detail === 0) confirmSelection();
+});
+
+document.addEventListener("keydown", (event) => {
+    if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.isComposing
+    ) {
+        return;
+    }
+
+    const key = event.key;
+
+    // Pキーでも電源操作
+    if (key === "p" || key === "P") {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            togglePower();
+        }
+
+        return;
+    }
+
+    /*
+        消灯中はEnterまたはSpaceでも起動可能。
+        電源ボタンにフォーカスした状態でも扱いやすくする。
+    */
+    if (state === "off") {
+        if (key === "Enter" || key === " ") {
+            event.preventDefault();
+
+            if (!event.repeat) {
+                powerOn();
+            }
+        }
+
+        return;
+    }
+
+    // Escで消灯
+    if (key === "Escape") {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            powerOff();
+        }
+
+        return;
+    }
+
+    // 起動中はキーでスキップ（入力はここで消費しメニューに漏らさない）
+    if (state !== "on") {
+        event.preventDefault();
+        if (!event.repeat) skipBoot();
+        return;
+    }
+
+    // 数字キーによる直接選択
+    if (/^[1-7]$/.test(key)) {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            selectItem(Number(key) - 1);
+        }
+
+        return;
+    }
+
+    switch (key) {
+
+        case "ArrowRight":
+        case "ArrowDown":
+            event.preventDefault();
+            selectNext();
+            break;
+
+        case "ArrowLeft":
+        case "ArrowUp":
+            event.preventDefault();
+            selectPrevious();
+            break;
+
+        case "Home":
+            event.preventDefault();
+            selectItem(0);
+            break;
+
+        case "End":
+            event.preventDefault();
+            selectItem(ITEM_COUNT - 1);
+            break;
+
+        case "Enter":
+            event.preventDefault();
+
+            if (!event.repeat) {
+                confirmSelection();
+            }
+
+            break;
+
+        /*
+            Spaceはフォーカス中の操作ボタンを
+            ブラウザ標準動作で押せるように保持。
+        */
+    }
+});
+
+/* =========================================================
+   19. SWIPE CONTROL
+
+   モニター上を左右にスワイプしても回転可能。
+========================================================= */
+
+let pointerStartX = 0;
+let pointerStartY = 0;
+let pointerTracking = false;
+let suppressCardClick = false;
+let suppressClickTimer = null;
+
+document.addEventListener("pointerdown", (event) => {
+    if (state === "boot" && !event.target.closest("#powerButton")) {
+        event.preventDefault();
+        skipBoot();
+    }
+}, true);
+
+dom.menuScreen.addEventListener("pointerdown", (event) => {
+    if (state !== "on") {
+        return;
+    }
+
+    pointerTracking = true;
+
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+});
+
+dom.menuScreen.addEventListener("pointerup", (event) => {
+    if (!pointerTracking || state !== "on") {
+        return;
+    }
+
+    pointerTracking = false;
+
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+
+    const threshold = Math.max(
+        18,
+        dom.menuScreen.clientWidth * 0.045
+    );
+
+    if (
+        Math.abs(dx) > threshold &&
+        Math.abs(dx) > Math.abs(dy) * 1.3
+    ) {
+        suppressCardClick = true;
+
+        if (dx < 0) {
+            selectNext();
+        } else {
+            selectPrevious();
+        }
+
+        clearTimeout(suppressClickTimer);
+
+        suppressClickTimer = setTimeout(() => {
+            suppressCardClick = false;
+        }, 180);
+    }
+});
+
+dom.menuScreen.addEventListener("pointercancel", () => {
+    pointerTracking = false;
+});
+
+dom.menuScreen.addEventListener(
+    "click",
+    (event) => {
+        if (suppressCardClick) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressCardClick = false;
+        }
+    },
+    true
+);
+
+dom.menuScreen.style.touchAction = "none";
+
+/* =========================================================
+   20. PAGE VISIBILITY
+========================================================= */
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        lastFrameTime = 0;
+        updateClock();
+    }
+});
+
+/* =========================================================
+   21. INITIALIZE
+========================================================= */
+
+function initialize() {
+    createPerspectiveGrids();
+
+    createCards();
+    createTabletItems();
+
+    updateSelectionUI();
+    updatePowerUI();
+
+    renderCarousel(0);
+
+    updateClock();
+
+    setInterval(updateClock, 1000);
+
+    // 初期状態はモニター消灯
+    dom.bootScreen.hidden = true;
+    dom.menuScreen.hidden = true;
+
+    dom.body.dataset.state = "off";
+}
+
+initialize();
