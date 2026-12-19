@@ -2394,3 +2394,31 @@ body[data-state="boot"] .power-button,body[data-state="on"] .power-button{animat
 .card-name{font-size:1.85em}
 .item-button-title{font-weight:700}
 body[data-state="on"] .ambient-light{opacity:.85}
+
+/* ===== スマホ: モニター主役 (2026-12-19 本人「モニター小さくない？」) =====
+   縦画面ではモニターを画面高の約半分まで広げ、デンモクは行高を圧縮して下に収める。
+   デスクトップ（横画面）は変更しない。 */
+@media (max-aspect-ratio: 3/4){
+  .monitor{top:1.5em;left:1em;width:98em;height:110em}
+  .desk{top:112.5em}
+  .desk-perspective{top:112.5em}
+  .desk-reflection{top:113em}
+  .scene3d{top:50em}
+  .card{width:23em;height:26.5em;left:-11.5em;top:-13.25em}
+  .card-icon{width:9.5em;height:9.5em;top:5em}
+  .card-icon:has(.logo-plate){width:17em}
+  .card-name{font-size:2.4em}
+  .boot-text{font-size:2.3em}
+  .terminal-area{top:114.5em;width:94em;height:82em}
+  .terminal-header{min-height:5.5em}
+  .terminal-title{font-size:2.3em}
+  .toolbar-heading{font-size:2em}
+  .item-button-icon{width:4.4em;height:4.4em}
+  .item-button-icon:has(.logo-plate){width:7.5em}
+  .item-button-title{font-size:2.3em}
+  .item-button-number{font-size:1.3em}
+  .power-button{width:8.2em;height:8.2em}
+  .power-button svg{width:4.2em;height:4.2em}
+  .reserve-jp{font-size:3.6em}
+  .power-hint{top:-7em}
+}
