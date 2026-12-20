@@ -2,30 +2,26 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>tatudragon</title>
 <meta name="description" content="高音系歌い手・両声類のtatudragon。歌ってみた、個人開発、小説執筆。YouTube、Instagram、X、Github、Mifron、Crewmate、マシュマロへのリンク集。">
 <link rel="canonical" href="https://tatudragon.mct-official.com/">
-<link rel="icon" href="assets/favicon.webp" type="image/webp">
+<link rel="icon" href="assets/favicon.webp?v=20261221bd" type="image/webp">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tatudragon">
 <meta property="og:title" content="tatudragon">
 <meta property="og:description" content="高音系歌い手・両声類のtatudragon。歌ってみた、個人開発、小説執筆。YouTube、Instagram、X、Github、Mifron、Crewmate、マシュマロへのリンク集。">
 <meta property="og:url" content="https://tatudragon.mct-official.com/">
-<meta property="og:image" content="https://tatudragon.mct-official.com/assets/og.jpg?v=20261220bc">
+<meta property="og:image" content="https://tatudragon.mct-official.com/assets/og.jpg?v=20261221bd">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#101111">
-<link rel="stylesheet" href="assets/styles.css?v=20261220bc">
-<script src="assets/main.js?v=20261220bc" defer></script>
+<meta name="theme-color" content="#090511">
+<link rel="stylesheet" href="assets/styles.css?v=20261221bd">
+<script src="assets/main.js?v=20261221bd" defer></script>
 </head>
-<body data-state="off">
+<body>
 <h1 class="sr-only">tatudragon</h1>
-<!-- =======================================================
-     SVG SYMBOLS
-     外部画像は使用せず、すべて図形で作成
-======================================================== -->
 
 <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -104,383 +100,546 @@
         <!-- icon -->
         <symbol id="icon-7" viewBox="0 0 100 100"><defs><linearGradient id="marshGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6eef4"/><stop offset="1" stop-color="#dccfe0"/></linearGradient></defs><path d="M30 27 Q50 17 70 27 L74 67 Q75 82 60 84 L40 84 Q25 82 26 67 Z" fill="url(#marshGrad)"/><ellipse cx="50" cy="27" rx="20" ry="7.5" fill="#ffffff"/><circle cx="41" cy="53" r="3.2" fill="#3a3340"/><circle cx="59" cy="53" r="3.2" fill="#3a3340"/><path d="M44 61 Q50 66 56 61" fill="none" stroke="#3a3340" stroke-width="3" stroke-linecap="round"/><ellipse cx="33" cy="61" rx="5" ry="3.4" fill="#ffb3c8" opacity=".85"/><ellipse cx="67" cy="61" rx="5" ry="3.4" fill="#ffb3c8" opacity=".85"/></symbol>
 
-        <!-- 矢印 -->
-        <symbol id="icon-arrow" viewBox="0 0 24 24">
-            <path
-                d="M5 19L19 5M6 5H19V18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            />
-        </symbol>
 
-        <!-- 電源 -->
-        <symbol id="icon-power" viewBox="0 0 32 32">
-            <path
-                d="M16 3V15M9 7A11.5 11.5 0 1 0 23 7"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-            />
-        </symbol>
 
-        <!-- チェック -->
-        <symbol id="icon-check" viewBox="0 0 32 32">
-            <path
-                d="M6 16L13 23L27 9"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            />
-        </symbol>
 
-        <!-- リスト -->
-        <symbol id="icon-list" viewBox="0 0 32 32">
-            <g fill="currentColor">
-                <rect x="3" y="5" width="5" height="5" rx="1"/>
-                <rect x="3" y="14" width="5" height="5" rx="1"/>
-                <rect x="3" y="23" width="5" height="5" rx="1"/>
-                <rect x="12" y="6" width="17" height="3" rx="1"/>
-                <rect x="12" y="15" width="17" height="3" rx="1"/>
-                <rect x="12" y="24" width="17" height="3" rx="1"/>
-            </g>
-        </symbol>
 
     </defs>
 </svg>
 
-<!-- =======================================================
-     ROOM
-======================================================== -->
+<main id="app" data-state="off">
 
-<main class="room">
+  <!-- =====================================================
+       ROOM
+  ====================================================== -->
 
-    <div class="wall" aria-hidden="true"></div>
-    <div class="wall-light" aria-hidden="true"></div>
-    <div class="room-corner left" aria-hidden="true"></div>
-    <div class="room-corner right" aria-hidden="true"></div>
+  <div class="room" aria-hidden="true">
 
-    <div class="stage">
+    <svg
+      class="architecture"
+      viewBox="0 0 1600 1000"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg">
 
-        <div class="ambient-light" aria-hidden="true"></div>
-        <div class="room-flash" aria-hidden="true"></div>
+      <defs>
 
-        <!-- 左スピーカー -->
-        <div class="speaker left" aria-hidden="true">
-            <div class="speaker-grill">
-                <div class="speaker-cone small"></div>
-                <div class="speaker-cone large"></div>
-            </div>
-            
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#241332"/>
+          <stop offset=".5" stop-color="#170e24"/>
+          <stop offset="1" stop-color="#10091a"/>
+        </linearGradient>
+
+        <linearGradient id="sideL">
+          <stop offset="0" stop-color="#0b0713"/>
+          <stop offset=".65" stop-color="#241331"/>
+          <stop offset="1" stop-color="#39204c"/>
+        </linearGradient>
+
+        <linearGradient id="sideR">
+          <stop offset="0" stop-color="#39204c"/>
+          <stop offset=".35" stop-color="#241331"/>
+          <stop offset="1" stop-color="#0b0713"/>
+        </linearGradient>
+
+        <linearGradient id="ceiling" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#08050e"/>
+          <stop offset="1" stop-color="#251433"/>
+        </linearGradient>
+
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1e1029"/>
+          <stop offset=".4" stop-color="#160c23"/>
+          <stop offset="1" stop-color="#08050f"/>
+        </linearGradient>
+
+        <linearGradient id="floorLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b453ff" stop-opacity=".6"/>
+          <stop offset=".66" stop-color="#a03eff" stop-opacity=".13"/>
+          <stop offset="1" stop-color="#763edf" stop-opacity="0"/>
+        </linearGradient>
+
+        <radialGradient id="backGlow">
+          <stop offset="0" stop-color="#a948ff" stop-opacity=".47"/>
+          <stop offset="1" stop-color="#9c43ff" stop-opacity="0"/>
+        </radialGradient>
+
+        <pattern id="wallSlats" width="19" height="12" patternUnits="userSpaceOnUse">
+          <rect width="19" height="12" fill="#1e102b"/>
+          <rect width="3" height="12" fill="#0b0711"/>
+          <rect x="3" width="1" height="12" fill="#64427c"/>
+          <rect x="15" width="2" height="12" fill="#130b1b"/>
+        </pattern>
+
+        <pattern id="perforation" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="4.5" cy="4.5" r="1.5" fill="#08050e"/>
+        </pattern>
+
+        <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <filter id="glowBig" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="19"/>
+        </filter>
+
+        <clipPath id="floorClip">
+          <path d="M240 595H1360L1600 1000H0Z"/>
+        </clipPath>
+
+      </defs>
+
+      <!-- 天井 -->
+      <path d="M0 0H1600L1360 99H240Z" fill="url(#ceiling)"/>
+
+      <!-- 奥の壁 -->
+      <path d="M240 99H1360V595H240Z" fill="url(#wall)"/>
+      <path d="M240 99H1360V595H240Z" fill="url(#wallSlats)" opacity=".55"/>
+
+      <!-- 左右の壁 -->
+      <path d="M0 0L240 99V595L0 1000Z" fill="url(#sideL)"/>
+      <path d="M1600 0L1360 99V595L1600 1000Z" fill="url(#sideR)"/>
+
+      <!-- 床 -->
+      <path d="M240 595H1360L1600 1000H0Z" fill="url(#floor)"/>
+
+      <!-- 奥壁ライティング -->
+      <ellipse cx="800" cy="360" rx="720" ry="430" fill="url(#backGlow)"/>
+
+      <!-- 天井パネル -->
+      <g fill="none" stroke="#8354a4" stroke-opacity=".27">
+        <path d="M95 0L312 99"/>
+        <path d="M316 0L456 99"/>
+        <path d="M520 0L597 99"/>
+        <path d="M800 0V99"/>
+        <path d="M1080 0L1003 99"/>
+        <path d="M1284 0L1144 99"/>
+        <path d="M1505 0L1288 99"/>
+        <path d="M87 36H1513"/>
+        <path d="M170 70H1430"/>
+      </g>
+
+      <!-- 天井の埋め込み照明 -->
+      <g fill="#be6bff" opacity=".38" filter="url(#glowBig)">
+        <path d="M170 0H217L407 99H385Z"/>
+        <path d="M1430 0H1383L1193 99H1215Z"/>
+      </g>
+
+      <g fill="#d09aff" filter="url(#glow)">
+        <path d="M185 0H197L398 99H392Z"/>
+        <path d="M1415 0H1403L1202 99H1208Z"/>
+      </g>
+
+      <!-- 左右の吸音壁 -->
+      <g stroke="#75498d" stroke-width="2" stroke-opacity=".45">
+
+        <path d="M16 37L81 60V835L16 943Z" fill="#160d21"/>
+        <path d="M93 67L147 83V725L93 816Z" fill="#1d112a"/>
+        <path d="M158 88L204 102V631L158 706Z" fill="#241333"/>
+
+        <path d="M1584 37L1519 60V835L1584 943Z" fill="#160d21"/>
+        <path d="M1507 67L1453 83V725L1507 816Z" fill="#1d112a"/>
+        <path d="M1442 88L1396 102V631L1442 706Z" fill="#241333"/>
+
+      </g>
+
+      <g fill="url(#perforation)" opacity=".8">
+        <path d="M16 37L81 60V835L16 943Z"/>
+        <path d="M93 67L147 83V725L93 816Z"/>
+        <path d="M158 88L204 102V631L158 706Z"/>
+        <path d="M1584 37L1519 60V835L1584 943Z"/>
+        <path d="M1507 67L1453 83V725L1507 816Z"/>
+        <path d="M1442 88L1396 102V631L1442 706Z"/>
+      </g>
+
+      <!-- 壁面の継ぎ目 -->
+      <g stroke="#07040d" stroke-width="5">
+        <path d="M0 260L240 285"/>
+        <path d="M1600 260L1360 285"/>
+        <path d="M0 580L240 497"/>
+        <path d="M1600 580L1360 497"/>
+      </g>
+
+      <!-- 紫ネオンレール -->
+      <g fill="none" stroke="#b253ff" stroke-width="15" opacity=".48" filter="url(#glowBig)">
+        <path d="M0 94L240 159V550L0 804"/>
+        <path d="M1600 94L1360 159V550L1600 804"/>
+      </g>
+
+      <g fill="none" stroke="#bc65ff" stroke-width="4" filter="url(#glow)">
+        <path d="M0 94L240 159V550L0 804"/>
+        <path d="M1600 94L1360 159V550L1600 804"/>
+      </g>
+
+      <g fill="none" stroke="#efbdff" stroke-width="1.2">
+        <path d="M0 94L240 159V550L0 804"/>
+        <path d="M1600 94L1360 159V550L1600 804"/>
+      </g>
+
+      <!-- 床の一点透視グリッド -->
+      <g clip-path="url(#floorClip)">
+
+        <g fill="none" stroke="#8f50b9" stroke-width="1.5" opacity=".3">
+          <path d="M800 360L-1300 1000"/>
+          <path d="M800 360L-760 1000"/>
+          <path d="M800 360L-320 1000"/>
+          <path d="M800 360L0 1000"/>
+          <path d="M800 360L270 1000"/>
+          <path d="M800 360L540 1000"/>
+          <path d="M800 360V1000"/>
+          <path d="M800 360L1060 1000"/>
+          <path d="M800 360L1330 1000"/>
+          <path d="M800 360L1600 1000"/>
+          <path d="M800 360L1920 1000"/>
+          <path d="M800 360L2360 1000"/>
+          <path d="M800 360L2900 1000"/>
+
+          <path d="M0 615H1600"/>
+          <path d="M0 642H1600"/>
+          <path d="M0 677H1600"/>
+          <path d="M0 724H1600"/>
+          <path d="M0 789H1600"/>
+          <path d="M0 881H1600"/>
+          <path d="M0 997H1600"/>
+        </g>
+
+        <!-- ネオン反射 -->
+        <g fill="url(#floorLight)" filter="url(#glowBig)">
+          <path d="M235 587H290L50 1000H0Z"/>
+          <path d="M1365 587H1310L1550 1000H1600Z"/>
+          <path d="M450 590H1150L1380 1000H220Z" opacity=".32"/>
+        </g>
+
+        <ellipse cx="800" cy="670" rx="650" ry="200" fill="url(#backGlow)" opacity=".42"/>
+
+      </g>
+
+      <!-- 巾木ライト -->
+      <g fill="none" filter="url(#glow)">
+        <path d="M0 997L240 595H1360L1600 997" stroke="#ae57ee" stroke-width="3"/>
+        <path d="M0 980L240 585H1360L1600 980" stroke="#d492ff" stroke-width="1.5"/>
+      </g>
+
+      <!-- 奥壁のフレーム -->
+      <path
+        d="M238 593V98H1362V593"
+        fill="none"
+        stroke="#bd83e5"
+        stroke-opacity=".4"
+        stroke-width="2"/>
+
+    </svg>
+
+    <div class="room-glow"></div>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+
+  </div>
+
+  <!-- =====================================================
+       BRAND
+  ====================================================== -->
+
+  <div class="brand" aria-label="TEXROOT">
+
+    <div class="brand-line"></div>
+
+    <svg class="brand-symbol" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-logo"></use></svg>
+
+    <div>
+      <div class="brand-name">TEXROOT</div>
+      <div class="brand-sub">TATUDRAGON SYSTEM</div>
+    </div>
+
+    <div class="brand-line"></div>
+
+  </div>
+
+  <!-- =====================================================
+       SPEAKERS
+  ====================================================== -->
+
+  <div class="speakers" aria-hidden="true">
+
+    <div class="speaker">
+      <div class="woofer small"></div>
+      <div class="woofer"></div>
+      <div class="woofer"></div>
+      <div class="speaker-light"></div>
+    </div>
+
+    <div class="speaker">
+      <div class="woofer small"></div>
+      <div class="woofer"></div>
+      <div class="woofer"></div>
+      <div class="speaker-light"></div>
+    </div>
+
+  </div>
+
+  <!-- =====================================================
+       MONITOR
+  ====================================================== -->
+
+  <section class="monitor" aria-label="メインモニター">
+
+    <div class="screen" id="screen">
+
+      <!-- 電源OFF -->
+      <div class="off-glass"></div>
+
+      <!-- 起動POST -->
+      <div class="boot" id="boot" aria-hidden="true">
+
+        <div class="boot-head">
+          <strong>TEXROOT Firmware</strong>
+          <span>REV 2.4.1 / SYSTEM POST</span>
         </div>
 
-        <!-- 右スピーカー -->
-        <div class="speaker right" aria-hidden="true">
-            <div class="speaker-grill">
-                <div class="speaker-cone small"></div>
-                <div class="speaker-cone large"></div>
-            </div>
-            
+        <div class="boot-lines" id="bootLines"></div>
+
+        <div class="boot-skip">クリック / タップ / キーでスキップ</div>
+
+        <div class="boot-progress">
+          <div class="boot-track">
+            <div class="boot-fill" id="bootFill"></div>
+          </div>
+          <div class="boot-percent" id="bootPercent">00%</div>
         </div>
 
-        <!-- 机 -->
-        <div class="desk" aria-hidden="true">
-            <div class="desk-surface"></div>
+      </div>
+
+      <!-- メインメニュー -->
+      <div class="menu" id="menu">
+
+        <canvas id="stars" aria-hidden="true"></canvas>
+
+        <div class="menu-grid"></div>
+        <div class="horizon"></div>
+
+        <div class="menu-header">
+
+          <div class="menu-heading">
+            <div>
+              <div class="menu-title">SELECT MENU</div>
+              <div class="menu-caption">TATUDRAGON / ORBIT INTERFACE</div>
+            </div>
+          </div>
+
+          <div class="menu-count">
+            <span id="currentIndex">01</span>
+            <small>/ 07</small>
+          </div>
+
         </div>
 
-        <!-- 机の透視線 -->
-        <div class="desk-perspective" aria-hidden="true">
-            <svg
-                id="deskGrid"
-                viewBox="0 0 2200 750"
-                preserveAspectRatio="none"
-            ></svg>
+        <div class="selection-glow"></div>
+
+        <!-- 実際の3D空間 -->
+        <div class="carousel-camera">
+
+          <div class="carousel-stage">
+
+            <div class="orbit-plane"></div>
+
+            <div class="ring" id="ring">
+              <!-- JSで7枚の両面カードを生成 -->
+            </div>
+
+          </div>
+
         </div>
 
-        <div class="desk-reflection" aria-hidden="true"></div>
-
-        <!-- =================================================
-             MONITOR
-        ================================================== -->
-
-        <section class="monitor" aria-label="メインモニター">
-
-            <div class="monitor-screen">
-
-                <!-- 消灯状態 -->
-                <div class="screen-off"></div>
-
-                <div class="screen-content" id="screenContent">
-
-                    <!-- POST画面 -->
-                    <div class="boot-screen" id="bootScreen" hidden>
-
-                        <div class="boot-logo">
-                            <div class="boot-logo-icon">
-                                <svg>
-                                    <use href="#icon-logo"></use>
-                                </svg>
-                            </div>
-
-                            <div>
-                                <div class="boot-logo-title">
-                                    TEXROOT
-                                </div>
-                                <div class="boot-logo-sub">
-                                    Firmware 2.4.1
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="boot-text" id="bootText"></div>
-
-                        <div class="boot-progress">
-                            <div class="boot-progress-label">
-                                <span>INITIALIZING SYSTEM</span>
-                                <span id="bootPercent">000%</span>
-                            </div>
-
-                            <div class="boot-track">
-                                <div class="boot-fill" id="bootFill"></div>
-                            </div>
-                        </div>
-
-                    <div class="boot-skip-hint">クリック / キーでスキップ</div>
-                    </div>
-
-                    <!-- 3Dメニュー -->
-                    <div class="menu-screen" id="menuScreen" hidden>
-
-                        <div class="menu-halo"></div>
-                        <div class="speed-glow" id="speedGlow" aria-hidden="true"></div>
-
-                        
-
-                        
-
-                        <div class="floor-horizon"></div>
-
-                        <div class="menu-floor" aria-hidden="true">
-                            <svg
-                                id="floorGrid"
-                                viewBox="0 0 1000 320"
-                                preserveAspectRatio="none"
-                            ></svg>
-                        </div>
-
-                        <!-- 3D空間 -->
-                        <div class="camera">
-                            <div class="scene3d" id="scene3d">
-
-                                <div class="orbit"></div>
-
-                                <!-- JavaScriptで7枚のパネルを生成 -->
-
-                            </div>
-                        </div>
-
-                        
-
-                        <div class="menu-dots" id="menuDots"></div>
-
-                        <!-- 予約確認 -->
-                        <div
-                            class="confirm-overlay"
-                            id="confirmOverlay"
-                            hidden
-                        >
-                            <div class="confirm-check">
-                                <svg>
-                                    <use href="#icon-check"></use>
-                                </svg>
-                            </div>
-
-                            <div>
-                                
-                                <div class="confirm-title" id="confirmTitle">
-                                    YouTube
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="blackout" id="blackout" aria-hidden="true"></div>
-
-                </div>
-
-                <div class="screen-glass"></div>
-
-            </div>
-
-            
-            <div class="monitor-brand">TEXROOT</div>
-            <div class="monitor-led"></div>
-
-        </section>
-
-        <!-- =================================================
-             CONTROL TERMINAL
-        ================================================== -->
-
-        <section
-            class="terminal-area"
-            aria-label="リンク選択端末"
-        >
-
-            <p class="power-hint" aria-hidden="true">power on <span class="power-hint-arrow">↓</span></p>
-            <div class="terminal-shadow" aria-hidden="true"></div>
-
-            <div class="terminal-body">
-
-                <div class="terminal-base"></div>
-                <div class="terminal-front-edge"></div>
-
-                <div class="terminal-shell">
-
-                    <i class="screw tl"></i>
-                    <i class="screw tr"></i>
-                    <i class="screw bl"></i>
-                    <i class="screw br"></i>
-
-                    <div class="terminal-layout">
-
-                        <!-- タッチディスプレイ -->
-                        <div class="terminal-display-frame">
-
-                            <div class="terminal-display">
-
-                                <div class="terminal-header">
-
-                                    <div class="terminal-title">
-                                        <span class="terminal-title-icon">
-                                            <svg>
-                                                <use href="#icon-list"></use>
-                                            </svg>
-                                        </span>
-                                        選曲
-                                    </div>
-
-                                    <div class="terminal-status">
-                                        <span class="terminal-status-dot"></span>
-
-                                        <span id="terminalStatus">
-                                            STANDBY
-                                        </span>
-
-                                        <span class="battery"></span>
-                                    </div>
-
-                                </div>
-
-                                <div class="terminal-content">
-
-                                    <div class="terminal-toolbar">
-
-                                        <div class="toolbar-heading">tatudragon</div>
-
-                                        <div class="toolbar-count">
-                                            
-                                        </div>
-
-                                    </div>
-
-                                    <div
-                                        class="item-grid"
-                                        id="itemGrid"
-                                        aria-label="リンク一覧"
-                                    ></div>
-
-                                    <div class="terminal-footer">
-
-                                        <div
-                                            class="terminal-message"
-                                            id="terminalMessage"
-                                        >
-                                            
-                                        </div>
-
-                                        <div class="terminal-page">
-                                            
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <!-- 物理ボタン -->
-                        <div class="hardware-controls">
-
-                            
-
-                            
-
-                            <div class="power-group">
-
-                                <button
-                                    type="button"
-                                    class="power-button"
-                                    id="powerButton"
-                                    aria-label="モニターの電源"
-                                    aria-pressed="false"
-                                    title="電源（P）"
-                                >
-                                    <svg>
-                                        <use href="#icon-power"></use>
-                                    </svg>
-                                </button>
-
-                                <div class="power-label">
-                                    電源
-                                </div>
-
-                            </div>
-
-                            <div class="hardware-divider"></div>
-
-                            <div class="hardware-speaker" aria-hidden="true">
-                                <i></i><i></i><i></i><i></i>
-                                <i></i><i></i><i></i><i></i>
-                            </div>
-
-                            <button
-                                type="button"
-                                class="reserve-button"
-                                id="reserveButton"
-                                disabled
-                                title="予約・決定（Enter）"
-                            >
-                                <span class="reserve-jp">予約</span>
-                                
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
+        <button
+          class="monitor-arrow prev"
+          id="prevButton"
+          type="button"
+          aria-label="前の項目">
+
+          <svg viewBox="0 0 32 48" fill="none">
+            <path
+              d="M25 5L7 24L25 43"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+          </svg>
+
+        </button>
+
+        <button
+          class="monitor-arrow next"
+          id="nextButton"
+          type="button"
+          aria-label="次の項目">
+
+          <svg viewBox="0 0 32 48" fill="none">
+            <path
+              d="M7 5L25 24L7 43"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+          </svg>
+
+        </button>
+
+        <div class="menu-footer" id="dots"></div>
+
+        <div class="confirm-burst"></div>
+        <div class="confirm-toast" id="confirmToast"></div>
+
+      </div>
+
+      <div class="scanlines"></div>
+      <div class="screen-surface"></div>
+      <div class="power-flash" id="powerFlash"></div>
 
     </div>
 
-    <div
-        class="sr-only"
-        id="accessibilityStatus"
-        role="status"
-        aria-live="polite"
-    ></div>
+    <div class="monitor-logo">TEXROOT</div>
+    <div class="monitor-led"></div>
+
+  </section>
+
+  <!-- =====================================================
+       TABLET
+  ====================================================== -->
+
+  <div class="table-shadow" aria-hidden="true"></div>
+
+  <p class="power-hint" aria-hidden="true">power on <span class="power-hint-arrow">↓</span></p>
+
+  <section class="console-wrap" aria-label="リンク選択端末">
+
+    <div class="console">
+
+      <div class="console-depth"></div>
+
+      <div class="console-shell">
+
+        <i class="screw a"></i>
+        <i class="screw b"></i>
+        <i class="screw c"></i>
+        <i class="screw d"></i>
+
+        <!-- タッチディスプレイ -->
+
+        <div class="touch-frame">
+
+          <div class="touch-screen">
+
+            <div class="touch-header">
+
+              <div class="touch-title">
+
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"
+                    stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"
+                    stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"
+                    stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"
+                    stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+
+                MENU LIST
+                <small>メニューを選択</small>
+
+              </div>
+
+              <div class="touch-status">
+                <span class="status-light"></span>
+                <span id="statusText">電源を押してスタート</span>
+              </div>
+
+            </div>
+
+            <div class="item-grid" id="itemGrid">
+              <!-- JSでボタンを生成 -->
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- 物理操作部 -->
+
+        <div class="hardware">
+
+          <div class="device-brand" aria-hidden="true">
+
+            <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-logo"></use></svg>
+
+            TEXROOT
+
+          </div>
+
+          <div class="power-group">
+
+            <button
+              type="button"
+              class="power-button"
+              id="powerButton"
+              aria-label="電源"
+              aria-pressed="false">
+
+              <svg viewBox="0 0 48 48" fill="none">
+                <path
+                  d="M24 5V23"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  stroke-linecap="round"/>
+                <path
+                  d="M14 11.5A17 17 0 1 0 34 11.5"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  stroke-linecap="round"/>
+              </svg>
+
+            </button>
+
+            <span class="power-label">電源</span>
+
+          </div>
+
+          <a
+            class="reserve"
+            id="reserveButton"
+            href="https://www.youtube.com/@tatudragon-crewmate"
+            target="_blank"
+            rel="noopener"
+            aria-disabled="true">
+
+            <strong>予約</strong>
+            <small>ENTER</small>
+
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- =====================================================
+       KEYBOARD GUIDE
+  ====================================================== -->
+
+  <div class="key-guide" aria-hidden="true">
+    <span><kbd>P</kbd> 電源</span>
+    <span><kbd>1 – 7</kbd> 選択</span>
+    <span><kbd>←</kbd><kbd>→</kbd> 移動</span>
+    <span><kbd>ENTER</kbd> 予約</span>
+  </div>
+
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
 
 </main>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2ebbe5653b6d48cbb2184d3127fb109c"}'></script><!-- End Cloudflare Web Analytics -->
