@@ -2456,3 +2456,38 @@ body[data-state="on"] .ambient-light{
     0 0 4.2em #a970ff30,
     0 0 0 0.08em #d9c2ff90;
 }
+
+/* ===== ワクワク演出2: DeepSeek判定（差分を作る） ===== */
+/* 呼吸は遅く弱く。静寂があるから強音が効く */
+@keyframes ambient-breathe2{
+  0%,100%{opacity:.66}
+  50%{opacity:.84}
+}
+body[data-state="on"] .ambient-light{
+  animation:ambient-breathe2 10s ease-in-out infinite;
+}
+/* 部屋が選択に反応する（イベント時のみ、紫の明度差だけ） */
+.room-flash{
+  position:absolute;z-index:0;top:-7em;left:-5em;width:110em;height:62em;
+  pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse,#c9a7ff66,#8b4dff22 48%,transparent 72%);
+}
+body.room-pulse .room-flash{animation:roomPulse .3s ease-out both}
+@keyframes roomPulse{
+  0%{opacity:0}
+  18%{opacity:.85}
+  100%{opacity:0}
+}
+/* 回転の勢いの光（床） */
+.speed-glow{
+  position:absolute;z-index:1;left:50%;bottom:6%;width:72%;height:26%;
+  transform:translateX(-50%);pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse,#b78cff55 0%,#8b4dff22 45%,transparent 72%);
+}
+/* 起動完了の白飛びと暗転 */
+.boot-screen.flash{filter:brightness(2.4)}
+.boot-screen{transition:filter .07s linear}
+.blackout{
+  position:absolute;z-index:40;inset:0;background:#000;
+  pointer-events:none;opacity:0;transition:opacity .06s linear;
+}
