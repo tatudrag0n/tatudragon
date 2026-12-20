@@ -31,10 +31,13 @@ const CONFIG = {
     springDamping: 21,
 
     // 浮遊範囲（em）
-    floatingHeight: 0.5,
+    floatingHeight: 0.42,
 
     // 浮遊速度
-    floatingSpeed: 1.15,
+    floatingSpeed: 1.0,
+
+    // 選択パネルが手前に迫り出す量（em）
+    pushDepth: 1.9,
 
     // 起動時間（ミリ秒）
     bootDuration: 4200,
@@ -84,6 +87,8 @@ const dom = {
 
     accessibilityStatus: $("accessibilityStatus"),
 
+    blackout: $("blackout"),
+    speedGlow: $("speedGlow"),
     floorGrid: $("floorGrid"),
     deskGrid: $("deskGrid")
 };
@@ -104,6 +109,11 @@ let angularVelocity = 0;
 let lastFrameTime = 0;
 let menuOpenedAt = -10; // メニュー登場演出の開始時刻（秒）
 let popAt = -10; // 選択パネルの跳ね演出の開始時刻（秒）
+let confirmAt = -10; // 予約した瞬間の迫り出し開始時刻（秒）
+let completingBoot = false;
+let bootTimers = [];
+let lastSelectSoundAt = 0;
+let roomPulseTimer = null;
 let animationFrame = null;
 let bootAnimationFrame = null;
 
@@ -342,6 +352,11 @@ const sound = {
     select(index) {
         initializeAudio();
 
+        // 連打で音が積み上がらないよう60ms以内の再発火は捨てる
+        const nowMs = performance.now();
+        if (nowMs - lastSelectSoundAt < 60) return;
+        lastSelectSoundAt = nowMs;
+
         const notes = [
             659.25,
             739.99,
@@ -369,12 +384,14 @@ const sound = {
             type: "triangle"
         });
 
+        // 動きのアタックと同期する低域の打撃
         tone({
-            frequency: 160,
-            endFrequency: 85,
-            duration: 0.055,
-            volume: 0.16,
-            type: "triangle"
+            frequency: 74,
+            endFrequency: 46,
+            duration: 0.07,
+            volume: 0.55,
+            type: "triangle",
+            attack: 0.003
         });
     },
 
@@ -618,7 +635,10 @@ function createCards() {
             card,
             floating,
             shadow,
-            phase: index * 1.27
+            phase: index * 1.27,
+            selMix: index === 0 ? 1 : 0,
+            // 互いに割り切れない周期で待機中の生命感を作る
+            period: [7.1, 9.3, 11.7, 8.3, 10.9, 7.9, 12.7][index % 7]
         });
     });
 }
@@ -771,6 +791,16 @@ function updatePowerUI() {
    11. SELECTION / SHORTEST ROUTE
 ========================================================= */
 
+function pulseRoom() {
+    dom.body.classList.remove("room-pulse");
+    void dom.body.offsetWidth;
+    dom.body.classList.add("room-pulse");
+    clearTimeout(roomPulseTimer);
+    roomPulseTimer = setTimeout(() => {
+        dom.body.classList.remove("room-pulse");
+    }, 320);
+}
+
 function selectItem(index, playSound = true) {
     if (state !== "on" || confirmLocked) {
         return;
@@ -802,6 +832,8 @@ function selectItem(index, playSound = true) {
     if (playSound) {
         sound.select(index);
     }
+
+    pulseRoom();
 
     updateSelectionUI();
 
@@ -876,7 +908,7 @@ function updateSpring(deltaTime) {
    ローカルZ方向にリング半径分移動させる。
 ========================================================= */
 
-function renderCarousel(timeSeconds) {
+function renderCarousel(timeSeconds, deltaTime = 1 / 60) {
     cards.forEach((entry, index) => {
 
         const angle = index * ANGLE_STEP + currentAngle;
@@ -901,9 +933,31 @@ function renderCarousel(timeSeconds) {
             1. Z方向に23em移動
             2. ワールド原点を中心にY回転
         */
+        // 選択パネルだけが手前に迫り出す（アタックは速く、収束は滑らかに）
+        const selTarget = index === selectedIndex ? 1 : 0;
+        entry.selMix += (selTarget - entry.selMix) *
+            (1 - Math.exp(-deltaTime * 16));
+        if (Math.abs(selTarget - entry.selMix) < 0.001) {
+            entry.selMix = selTarget;
+        }
+
+        const popT0 = (timeSeconds - popAt) / 0.43;
+        const pop0 = (index === selectedIndex && popT0 >= 0 && popT0 < 1)
+            ? Math.sin(Math.pow(popT0, 0.7) * Math.PI) * (1 - popT0 * 0.35)
+            : 0;
+
+        const confirmT = (timeSeconds - confirmAt) / 0.45;
+        const confirmBoost = (index === selectedIndex &&
+            confirmT >= 0 && confirmT < 1)
+            ? Math.sin(confirmT * Math.PI) * 1.1
+            : 0;
+
+        const push = CONFIG.pushDepth * entry.selMix * (1 + pop0 * 0.3) +
+            confirmBoost;
+
         entry.slot.style.transform =
             `rotateY(${angle}deg) ` +
-            `translateZ(${CONFIG.ringRadius}em)`;
+            `translateZ(${CONFIG.ringRadius + push}em)`;
 
         /*
             個別の浮遊周期。
@@ -921,37 +975,51 @@ function renderCarousel(timeSeconds) {
             ? 0
             : wave * CONFIG.floatingHeight;
 
-        const selectedLift =
-            index === selectedIndex ? -0.24 : 0;
+        const selectedLift = -1.8 * entry.selMix;
 
         // 回転中は速度に応じて少し浮き上がる（影も連動する）
         const speedLift =
             Math.min(Math.abs(angularVelocity) / 260, 1) *
             0.55 * frontFactor;
 
-        // 登場演出: 中央から順に下から跳ね上がる
+        // 登場演出: 役割の違う3階層（中央=強く跳ねる/隣=中/残り=静かに現れる）
         const distFromCenter = Math.min(
             Math.abs(index - selectedIndex),
             ITEM_COUNT - Math.abs(index - selectedIndex)
         );
+        let entryDelay, entryDur, backC, entryDrop, entryFrom;
+        if (distFromCenter === 0) {
+            entryDelay = 0; entryDur = 0.48; backC = 2.6;
+            entryDrop = 9; entryFrom = 0.72;
+        } else if (distFromCenter === 1) {
+            entryDelay = 0.04; entryDur = 0.5; backC = 1.7;
+            entryDrop = 6; entryFrom = 0.8;
+        } else {
+            entryDelay = 0.06 + distFromCenter * 0.04;
+            entryDur = 0.42; backC = 0;
+            entryDrop = 2.2; entryFrom = 0.86;
+        }
         const entryT = clamp(
-            (timeSeconds - menuOpenedAt - distFromCenter * 0.09) / 0.55,
+            (timeSeconds - menuOpenedAt - entryDelay) / entryDur,
             0, 1
         );
-        const entryEase = 1 + 2.2 * Math.pow(entryT - 1, 3) +
-            1.2 * Math.pow(entryT - 1, 2); // easeOutBack（控えめ）
-        const entryY = (1 - entryEase) * 7;
-        const entryScale = 0.75 + 0.25 * entryEase;
+        const entryEase = backC > 0
+            ? 1 + (backC + 1) * Math.pow(entryT - 1, 3) +
+              backC * Math.pow(entryT - 1, 2)
+            : 1 - Math.pow(1 - entryT, 3);
+        const entryY = (1 - entryEase) * entryDrop;
+        const entryScale = entryFrom + (1 - entryFrom) * entryEase;
 
-        // 選択した瞬間の跳ね
-        const popT = (timeSeconds - popAt) / 0.5;
-        const pop = (index === selectedIndex && popT >= 0 && popT < 1)
-            ? Math.sin(popT * Math.PI) * (1 - popT * 0.4)
-            : 0;
+        // 待機中の微小ノイズ（パネルごとに違う周期）
+        const micro = Math.sin(
+            timeSeconds * (Math.PI * 2 / entry.period) + entry.phase * 3.1
+        ) * 0.07;
 
         const floatY = floatingOffset + selectedLift -
-            speedLift + entryY - pop * 0.45;
-        const panelScale = entryScale * (1 + pop * 0.08);
+            speedLift + entryY - pop0 * 0.45 + micro;
+        // 選ばれた1枚が大きく、他は少し引く（主役と引き算）
+        const panelScale = entryScale *
+            (0.97 + 0.06 * entry.selMix) * (1 + pop0 * 0.05);
 
         /*
             選択時にごく小さく姿勢を変える。
@@ -964,7 +1032,9 @@ function renderCarousel(timeSeconds) {
         const tiltZ = reducedMotion.matches
             ? 0
             : Math.cos(phase * 0.63) * 0.7 +
-              clamp(angularVelocity * -0.014, -4.5, 4.5) * frontFactor;
+              clamp(angularVelocity * -0.014, -4.5, 4.5) * frontFactor +
+              Math.cos(timeSeconds * (Math.PI * 2 / entry.period) +
+                  entry.phase * 2.3) * 0.25;
 
         entry.floating.style.transform =
             `translateY(${floatY}em) ` +
@@ -997,6 +1067,16 @@ function renderCarousel(timeSeconds) {
         const op = (Math.round(shadowOpacity * 50) / 50).toFixed(2);
         if (entry._op !== op) { entry._op = op; entry.shadow.style.opacity = op; }
     });
+
+    // 回転の勢いを床の光で可視化（速く回すほど光る=操作の報酬）
+    const omega = clamp(Math.abs(angularVelocity) / 320, 0, 1);
+    const glowOp = (Math.round(omega * omega * 0.55 * 25) / 25).toFixed(2);
+    if (renderCarousel._glow !== glowOp) {
+        renderCarousel._glow = glowOp;
+        dom.speedGlow.style.opacity = glowOp;
+        dom.speedGlow.style.transform =
+            `translateX(-50%) scaleX(${1 + omega * 0.35})`;
+    }
 }
 
 function animationLoop(timestamp) {
@@ -1015,7 +1095,7 @@ function animationLoop(timestamp) {
     lastFrameTime = timestamp;
 
     updateSpring(deltaTime);
-    renderCarousel(timestamp / 1000);
+    renderCarousel(timestamp / 1000, Math.min(deltaTime, 0.05));
 
     animationFrame =
         requestAnimationFrame(animationLoop);
@@ -1151,19 +1231,44 @@ function startBoot() {
 }
 
 function skipBoot() {
-    if (state !== "boot") return;
+    if (state !== "boot" || completingBoot) return;
     if (bootAnimationFrame !== null) {
         cancelAnimationFrame(bootAnimationFrame);
         bootAnimationFrame = null;
     }
-    completeBoot();
+    completeBoot(true);
 }
 
-function completeBoot() {
-    if (state !== "boot") {
+// ため→白飛び→暗転と無音→登場、の3拍で開く
+function completeBoot(skipped = false) {
+    if (state !== "boot" || completingBoot) {
         return;
     }
+    completingBoot = true;
 
+    const flashMs = skipped ? 0 : 80;
+    const darkMs = skipped ? 110 : 190;
+
+    if (!skipped) {
+        dom.bootScreen.classList.add("flash");
+    }
+
+    bootTimers.push(setTimeout(() => {
+        dom.blackout.style.opacity = "1";
+
+        bootTimers.push(setTimeout(() => {
+            dom.bootScreen.classList.remove("flash");
+            revealMenu();
+
+            bootTimers.push(setTimeout(() => {
+                dom.blackout.style.opacity = "0";
+                completingBoot = false;
+            }, 60));
+        }, darkMs));
+    }, flashMs));
+}
+
+function revealMenu() {
     state = "on";
     menuOpenedAt = performance.now() / 1000;
 
@@ -1203,6 +1308,7 @@ function powerOn() {
     state = "boot";
 
     selectedIndex = 0;
+    cards.forEach((entry, i) => { entry.selMix = i === 0 ? 1 : 0; });
     currentAngle = 0;
     targetAngle = 0;
     angularVelocity = 0;
@@ -1249,6 +1355,11 @@ function powerOff() {
     clearTimeout(confirmTimer);
     clearTimeout(navigationTimer);
     clearTimeout(shutdownTimer);
+    bootTimers.forEach(clearTimeout);
+    bootTimers = [];
+    completingBoot = false;
+    dom.blackout.style.opacity = "0";
+    dom.bootScreen.classList.remove("flash");
 
     confirmLocked = false;
 
@@ -1301,6 +1412,8 @@ function confirmSelection() {
     }
 
     confirmLocked = true;
+    confirmAt = performance.now() / 1000;
+    pulseRoom();
 
     const item = ITEMS[selectedIndex];
 
