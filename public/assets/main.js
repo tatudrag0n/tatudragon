@@ -81,14 +81,14 @@
       color: "#83ffd2",
       detail: "Minecraft",
       url: "https://mifron.mct-official.com/",
-      image: "assets/mifron-logo.webp?v=20261221bd"
+      image: "assets/mifron-logo.webp?v=20261223kk"
     },
     {
       title: "Crewmate",
       color: "#ff829c",
       detail: "コミュニティ",
       url: "https://crewmate.mct-official.com/",
-      image: "assets/crewmate-logo.webp?v=20261221bd",
+      image: "assets/crewmate-logo.webp?v=20261223kk",
       plate: true
     },
     {
@@ -97,6 +97,13 @@
       detail: "質問箱",
       url: "https://marshmallow-qa.com/imi7x2dop3qdpsz",
       icon: "icon-7"
+    },
+    {
+      title: "カクヨム",
+      color: "#ffd166",
+      detail: "小説",
+      url: "https://kakuyomu.jp/users/tatudrag0n",
+      icon: "icon-8"
     }
   ];
 
@@ -132,8 +139,8 @@
   let selected = 0;
 
   /*
-    0〜6で回転値をリセットしない。
-    累積値を持つことで、7→1や1→7も自然に回転する。
+    0〜7で回転値をリセットしない。
+    累積値を持つことで、8→1や1→8も自然に回転する。
   */
   let rotationIndex = 0;
 
@@ -259,35 +266,6 @@
       indicators.push(dot);
 
     });
-
-    /* 端末の8枠目 */
-
-    const visualizer = document.createElement("div");
-
-    visualizer.className = "visualizer";
-    visualizer.setAttribute("aria-hidden", "true");
-
-    visualizer.innerHTML = `
-      <div class="eq">
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-      </div>
-      <div class="eq-label">TEXROOT OS</div>
-    `;
-
-    visualizer.querySelectorAll(".eq i").forEach((bar, i) => {
-      bar.style.setProperty(
-        "--delay",
-        ["-.12s", "-.42s", "-.85s", "-.22s", "-.61s", "-.31s", "-.73s"][i]
-      );
-    });
-
-    itemGrid.appendChild(visualizer);
 
     updateSelection(false);
   }
@@ -512,7 +490,8 @@
       783.99,
       880,
       987.77,
-      1046.5
+      1046.5,
+      1174.66
     ];
 
     const frequency = notes[index];
@@ -988,7 +967,7 @@
     /*
       最短経路を計算。
       例:
-      YouTube → マシュマロは6枚分ではなく逆方向へ1枚分。
+      YouTube → カクヨムは7枚分ではなく逆方向へ1枚分。
     */
 
     let difference = target - selected;
@@ -1407,7 +1386,7 @@
      KEYBOARD
 
      P / Space : 電源
-     1〜7      : 項目の直接選択
+     1〜8      : 項目の直接選択
      ← ↑      : 前
      → ↓      : 次
      Enter     : 予約
@@ -1516,7 +1495,7 @@
 
     if (state !== "on") return;
 
-    if (/^[1-7]$/.test(key)) {
+    if (/^[1-8]$/.test(key)) {
 
       event.preventDefault();
 
